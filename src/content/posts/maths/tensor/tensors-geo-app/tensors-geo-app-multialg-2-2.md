@@ -358,7 +358,7 @@ $$
 ::::
 
 
-### dd 
+### Tensor như ánh xạ đa tuyến tính
 ::::hint[]
 Với mỗi tập con $I \subset \{1,\dots,k\}$ và tập bù $I^c$,
 tồn tại các đồng nhất tự nhiên
@@ -370,9 +370,8 @@ và không gian các ánh xạ đa tuyến tính
 $$
 V_{i_1} \times \cdots \times V_{i_{|I|}}
 \longrightarrow
-V_{i_1^c}^* \otimes \cdots \otimes V_{i_{k-|I|}^c}^*
+V_{i_1^c}^* \otimes \cdots \otimes V_{i_{k-|I|}^c}^*.
 $$
-trong đó $\{j_1,\dots,j_{k-|I|}\}=I^c$.
 
 :::hint[]
 Do tính hoán vị tự nhiên của tích tensor, ta có đẳng cấu tự nhiên
@@ -454,3 +453,4 @@ V_{i_1},\ldots V_{i_{|I|}};
 $$
 :::
 ::::
+

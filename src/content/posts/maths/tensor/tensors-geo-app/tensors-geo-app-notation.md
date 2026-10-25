@@ -1,5 +1,5 @@
 ---
-title: 'Tensors: Hình học và Ứng dụng - Notations'
+title: 'Tensors: Hình học và Ứng dụng - Ký hiệu'
 published: 2026-02-12
 description: Giới thiệu các ký hiệu được dùng trong series này
 image: "./landsberg.jpg"
