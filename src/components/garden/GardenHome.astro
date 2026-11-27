@@ -1,0 +1,32 @@
+---
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import { gardenCopy, postLocale, type GardenLocale } from '../../i18n/garden';
+import { getSortedPostsList } from '../../utils/content-utils';
+import { getPostUrlBySlug, url } from '../../utils/url-utils';
+interface Props { locale: GardenLocale }
+const {locale} = Astro.props;
+const c = gardenCopy[locale];
+const posts = (await getSortedPostsList()).filter(p=>!p.data.draft).slice(0,6);
+---
+<GardenLayout locale={locale}>
+  <div class="g-preview">{c.preview} · <a href={url('/')}>{c.legacy} ↗</a></div>
+  <section class="g-hero">
+    <div><div class="g-eyebrow">✳ {c.eyebrow}</div><h1>{c.hero}<br/><em>{c.emphasis}</em></h1><p>{c.intro}</p><a class="g-btn" href="#garden-paths">{c.explore} ↓</a></div>
+    <svg class="g-lens" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="145" fill="none" stroke="currentColor" stroke-dasharray="2 7" opacity=".4"/><g class="lens-rotor" fill="none" stroke="currentColor" stroke-width=".85">{Array.from({length:24},(_,i)=><ellipse cx="160" cy="160" rx="123" ry={12+i*4.3} transform={`rotate(${i*15} 160 160)`} opacity={.42+i*.018}/>)}</g><circle cx="160" cy="160" r="9" fill="var(--g-gold)"/></svg>
+  </section>
+  <section id="garden-paths" class="g-section"><h2>{c.explore}.</h2><div class="g-bento">
+    <a class="g-tile g-math" href={url('/topics/toan-hoc/')} hreflang="vi"><span class="g-num">01 / ↗</span><svg viewBox="0 0 150 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".75">{Array.from({length:15},(_,i)=><ellipse cx="75" cy="75" rx="61" ry={8+i*3.5} transform={`rotate(${i*12} 75 75)`}/>)}</g></svg><div><h3>{c.math}</h3><p>{c.mathDesc}</p></div></a>
+    <a class="g-tile g-lit" href={url('/topics/van-hoc/')} hreflang="vi"><span class="g-num">02 / ↗</span><svg viewBox="0 0 160 100" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M80 30Q45 10 12 26V74Q45 60 80 85Q115 60 148 74V26Q115 10 80 30Z M80 30V85"/>{Array.from({length:5},(_,i)=><path d={`M22 ${30+i*8}Q45 ${22+i*8} 70 ${40+i*8} M90 ${40+i*8}Q115 ${22+i*8} 138 ${30+i*8}`}/>)}</g></svg><div><h3>{c.lit}</h3><p>{c.litDesc}</p></div></a>
+    <div class="g-tile g-research"><span class="g-num">03 / {c.soon}</span><svg viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="currentColor">{Array.from({length:5},(_,i)=><path d={`M${8+i*9} 40l35 -23 28 14v34l-35 22 -28 -14z m0 0l28 14 35 -23 m-35 23v33`}/>)}</g></svg><div><h3>{c.research}</h3><p>{c.researchDesc}</p></div></div>
+    <div class="g-tile g-play"><span class="g-num">04 / {c.soon}</span><svg viewBox="0 0 120 100" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M57 8l9 26 27 9 -27 9 -9 27 -9 -27 -27 -9 27 -9z M100 60l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/><circle cx="18" cy="78" r="9"/></g></svg><div><h3>{c.play}</h3><p>{c.playDesc}</p></div></div>
+  </div></section>
+  <section class="g-lab" aria-labelledby="g-lab-title"><div><div class="g-eyebrow" style="color:#b2d0b5">✳ The interactive corner</div><h2 id="g-lab-title">Luvich Lab.</h2><p>{c.lab}</p><label for="g-shear">{c.shear}: <output id="g-value" for="g-shear">0.40</output></label><input id="g-shear" type="range" min="-1" max="1" step="0.05" value="0.4"/><button id="g-reset" type="button">{c.reset}</button></div><svg viewBox="0 0 300 160" role="img" aria-label={locale==='vi'?'Hình vuông biến đổi xiên':'Sheared square'}><g stroke="#b2d0b5" opacity=".18">{Array.from({length:16},(_,i)=><path d={`M${i*20} 0V160`}/>)}{Array.from({length:9},(_,i)=><path d={`M0 ${i*20}H300`}/>)}</g><path d="M0 80H300 M150 0V160" stroke="#b2d0b5" opacity=".5"/><rect x="110" y="40" width="80" height="80" fill="none" stroke="#e5e4d6" stroke-dasharray="4 4"/><polygon id="g-poly" points="94,120 174,120 206,40 126,40" fill="#b2d0b5" fill-opacity=".25" stroke="#b2d0b5" stroke-width="2"/></svg></section>
+  <section class="g-section"><h2>{c.latest}.</h2>{locale==='en'&&<p class="g-muted">{c.unavailable}</p>}<div class="g-posts">{posts.map(p=><a class="g-post" href={getPostUrlBySlug(p.slug)} hreflang={postLocale(p.data.lang)}><div class="g-eyebrow">{p.data.category||c.original} · {postLocale(p.data.lang).toUpperCase()}</div><h3 lang={postLocale(p.data.lang)}>{p.data.title}</h3><span class="g-muted">{new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}).format(p.data.published)} ↗</span></a>)}</div><p><a class="g-btn" href={url('/archive/')}>{c.archive} ↗</a></p></section>
+</GardenLayout>
+<script>
+  const slider=document.getElementById('g-shear') as HTMLInputElement|null;
+  const value=document.getElementById('g-value');
+  const polygon=document.getElementById('g-poly');
+  function draw(){if(!slider)return;const s=Number(slider.value);if(value)value.textContent=s.toFixed(2);polygon?.setAttribute('points',[[-40,-40],[40,-40],[40,40],[-40,40]].map(([x,y])=>`${150+x+s*y},${80-y}`).join(' '));}
+  slider?.addEventListener('input',draw);document.getElementById('g-reset')?.addEventListener('click',()=>{if(slider)slider.value='0';draw();});draw();
+</script>

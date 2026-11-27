@@ -1,0 +1,46 @@
+---
+import '../styles/garden.css';
+import { gardenCopy, gardenRoutes, locales, type GardenLocale } from '../i18n/garden';
+import { url } from '../utils/url-utils';
+interface Props { locale: GardenLocale }
+const {locale} = Astro.props;
+const c = gardenCopy[locale];
+---
+<!doctype html>
+<html lang={locale}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{c.title} — Luvich</title>
+  <meta name="description" content={c.description} />
+  <meta name="robots" content="noindex,follow" />
+  <link rel="icon" href={url('/favicon/lens.svg')} type="image/svg+xml" />
+  <script is:inline>
+    (()=>{try{const saved=localStorage.getItem('theme');document.documentElement.dataset.gardenTheme=saved==='dark'||(saved!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{document.documentElement.dataset.gardenTheme='light'}})();
+  </script>
+</head>
+<body class="garden">
+  <a class="g-skip" href="#garden-main">{c.skip}</a>
+  <header class="g-header"><div class="g-wrap g-nav">
+    <a class="g-logo" href={url(gardenRoutes[locale])}>luvich<span>.</span></a>
+    <nav class="g-links" aria-label={locale==='vi'?'Điều hướng chính':'Main navigation'}>
+      <a href={url('/topics/toan-hoc/')} hreflang="vi">{c.math} <span aria-hidden="true">↗</span></a>
+      <a href={url('/topics/van-hoc/')} hreflang="vi">{c.lit} ↗</a>
+      <a href={url('/archive/')} hreflang="vi">{c.archive}</a><a href={url('/about/')} hreflang="vi">{c.about}</a>
+    </nav>
+    <div class="g-controls" aria-label={c.language}>
+      {locales.map(l=><a class="g-lang" href={url(gardenRoutes[l])} hreflang={l} lang={l} aria-current={l===locale?'page':undefined}>{l.toUpperCase()}</a>)}
+      <button type="button" class="g-theme" id="garden-theme" aria-label={c.theme} aria-pressed="false">◐</button>
+    </div>
+  </div></header>
+  <main id="garden-main" class="g-wrap"><slot /></main>
+  <footer class="g-footer"><div class="g-wrap">Luvich · {c.footer} · <a href={url('/')}>{c.legacy} ↗</a></div></footer>
+  <script>
+    const button = document.getElementById('garden-theme');
+    const root = document.documentElement;
+    const sync = () => { const dark=root.dataset.gardenTheme==='dark'; button?.setAttribute('aria-pressed',String(dark)); if(button) button.textContent=dark?'☀':'☾'; };
+    sync();
+    button?.addEventListener('click',()=>{const next=root.dataset.gardenTheme==='dark'?'light':'dark';root.dataset.gardenTheme=next;try{localStorage.setItem('theme',next)}catch{}sync();});
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{try{if(!['light','dark'].includes(localStorage.getItem('theme')||'')){root.dataset.gardenTheme=e.matches?'dark':'light';sync();}}catch{}});
+  </script>
+</body></html>

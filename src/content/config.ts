@@ -11,6 +11,9 @@ const postsCollection = defineCollection({
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
 		lang: z.string().optional().default(""),
+		// Shared stable ID for reviewed translations; optional for existing posts.
+		translationKey: z.string().min(1).optional(),
+		comments: z.boolean().optional(),
 		toc: z.boolean().optional().default(false),
 		tocDepth: z.tuple([z.number(), z.number()]).optional().default([2, 3]),
 

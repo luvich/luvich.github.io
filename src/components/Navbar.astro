@@ -43,7 +43,8 @@ let links: NavBarLink[] = navBarConfig.links.map(
                 </a>;
             })}
         </div>
-        <div class="flex">
+        <div class="flex items-center">
+            <a href={url("/garden/")} data-no-swup class="btn-plain rounded-lg h-11 px-2 font-bold text-xs whitespace-nowrap" aria-label="Luvich 2.0 — bản xem trước">V2 ↗</a>
             <!--<SearchPanel client:load>-->
             <Search client:only="svelte"></Search>
             {!siteConfig.themeColor.fixed && (
