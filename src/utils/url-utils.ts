@@ -43,7 +43,8 @@ export function url(path: string) {
 	return joinUrl("", import.meta.env.BASE_URL, path);
 }
 
-// Preview reader: canonical post URLs remain unchanged during Phase 5.
+// Native Vietnamese reading uses the stable article URL. English UI aliases
+// are retained for untranslated articles; their canonical is the actual post.
 export function getGardenPostUrl(slug: string, locale: "vi" | "en"): string {
-	return url(`${locale === "vi" ? "/garden" : "/en"}/read/${slug}/`);
+	return locale === "vi" ? getPostUrlBySlug(slug) : url(`/en/read/${slug}/`);
 }

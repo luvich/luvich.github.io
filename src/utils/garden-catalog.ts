@@ -6,10 +6,11 @@ export const series = [
   { id:'tensor-universe', world:'mathematics', vi:'Thế giới Tensor', en:'The Tensor Universe', viDesc:'Từ vector, ma trận đến tensor và ứng dụng.', enDesc:'From vectors and matrices to tensors and applications.' },
   { id:'research-diary', world:'research', vi:'Nhật ký nghiên cứu', en:"A Researcher’s Diary", viDesc:'Những câu hỏi, thử nghiệm và bài học trong nghiên cứu.', enDesc:'Questions, experiments and lessons from research.' },
   { id:'between-the-lines', world:'literature', vi:'Giữa những dòng chữ', en:'Between the Lines', viDesc:'Đọc, cảm nhận và dịch những đoạn văn đáng nhớ.', enDesc:'Reading, reflecting on and translating memorable writing.' },
-  { id:'curiosities', world:'playground', vi:'Sự tò mò không cần lý do', en:'Curiosity Needs No Reason', viDesc:'Lập trình, game, câu đố và những thử nghiệm sáng tạo.', enDesc:'Code, games, puzzles and creative experiments.' },
+  { id:'curiosities', world:'playground', vi:'Bên lề', en:'On the Side', viDesc:'Lập trình, game, câu đố và những thử nghiệm sáng tạo.', enDesc:'Code, games, puzzles and creative experiments.' },
 ] as const satisfies readonly {id:string;world:World;vi:string;en:string;viDesc:string;enDesc:string}[];
 export const sections = [...worlds, 'archive', 'series', ...series.map(s=>`series/${s.id}`)] as const;
 export function gardenPath(locale: GardenLocale, section = '') {
+  if (locale === 'vi' && !section) return '/';
   return `${locale === 'vi' ? '/garden/' : '/en/'}${section ? `${section}/` : ''}`;
 }
 const oldSlugs = new Set([

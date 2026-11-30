@@ -6,6 +6,7 @@ import { socialCover } from '../../utils/social-cover';
 import type { CollectionEntry } from 'astro:content';
 import GardenLayout from '../../layouts/GardenLayout.astro';
 import ImageWrapper from '../misc/ImageWrapper.astro';
+import Giscus from '../misc/Giscus.astro';
 import { getSortedPostsList } from '../../utils/content-utils';
 import { getPostUrlBySlug, getGardenPostUrl, getDir, url } from '../../utils/url-utils';
 import { gardenPath, isArchived, postWorld, series } from '../../utils/garden-catalog';
@@ -18,8 +19,8 @@ import '@fontsource-variable/jetbrains-mono';
 import '../../styles/garden-reader.css';
 import '../../styles/luvich-math.css';
 import '../../styles/luvich-literature.css';
-interface Props { locale: GardenLocale; entry: CollectionEntry<'posts'> }
-const {locale,entry}=Astro.props;
+interface Props { locale: GardenLocale; entry: CollectionEntry<'posts'>; primary?: boolean }
+const {locale,entry,primary=false}=Astro.props;
 const vi=locale==='vi';
 const c=vi?{archive:'Kho lưu trữ',original:'Bản gốc · bình luận',contents:'Mục lục',focus:'Đọc tập trung',exit:'Thoát tập trung',size:'Cỡ chữ',progress:'Vị trí đọc',minutes:'phút đọc (ước tính)',back:'Quay lại',end:'Cuối bài',top:'Về đầu bài',untranslated:'Chưa có bản dịch phù hợp. Nội dung giữ nguyên ngôn ngữ gốc.',saved:'Đã đọc',mark:'Đánh dấu đã đọc',failed:'Không lưu được trên thiết bị này.',archived:'Ghi chép lưu trữ'}:{archive:'Archive',original:'Original · comments',contents:'Contents',focus:'Focus reading',exit:'Exit focus',size:'Text size',progress:'Reading position',minutes:'min read (estimate)',back:'Back',end:'End of article',top:'Back to top',untranslated:'No matching translation yet. The article is shown in its original language.',saved:'Read',mark:'Mark as read',failed:'Could not save on this device.',archived:'Archived note'};
 const {Content,headings,remarkPluginFrontmatter}=await entry.render();
@@ -41,6 +42,21 @@ const sectionTitle=archived?c.archive:selected?selected[locale]:worldTitle??c.ar
 const original=getPostUrlBySlug(entry.slug);
 const canonical=new URL(original,Astro.site??Astro.url).href;
 const socialImage=await socialCover(entry.data.image,entry.id);
+const commentsEnabled = !(('comments' in entry.data) && entry.data.comments === false);
+const jsonLd = {
+  '@context':'https://schema.org', '@type':'BlogPosting',
+  headline:entry.data.title, description:entry.data.description || entry.data.title,
+  keywords:entry.data.tags, author:{'@type':'Person',name:profileConfig.name,url:Astro.site?.href},
+  datePublished:entry.data.published.toISOString(), dateModified:(entry.data.updated ?? entry.data.published).toISOString(),
+  inLanguage:language, mainEntityOfPage:canonical,
+  image:new URL(socialImage,Astro.site??Astro.url).href,
+};
+const nativeAlternates = (['vi','en'] as const).flatMap(l => {
+  const match = language.split('-')[0] === l ? entry : entry.data.translationKey
+    ? all.find(p => p.data.translationKey === entry.data.translationKey && postLocale(p.data.lang).split('-')[0] === l)
+    : undefined;
+  return match ? [{locale:l,href:new URL(getPostUrlBySlug(match.slug),Astro.site??Astro.url).href}] : [];
+});
 const key=readingKey(entry);
 const chapters=selected&&!archived?orderedChapters(all.filter(p=>!isArchived(p)&&p.data.series===selected.id),locale):[];
 const chapterIndex=chapters.findIndex(([id])=>id===key);
@@ -51,11 +67,15 @@ const nav=vi?{journey:'Hành trình đọc',previous:'Bài trước',next:'Bài 
 const date=new Intl.DateTimeFormat(locale,{dateStyle:'long',timeZone:'UTC'}).format(entry.data.published);
 ---
 <GardenLayout locale={locale} section={`read/${entry.slug}`} languageSections={translations} pageTitle={entry.data.title} description={entry.data.description} canonical={canonical} socialImage={socialImage} article>
- <div class="gr" data-reader data-focus={c.focus} data-exit={c.exit} data-mark={c.mark} data-saved={c.saved} data-failed={c.failed} data-series={selected&&!archived?selected.id:undefined} data-key={key} data-slug={entry.slug}>
+ <Fragment slot="head">
+  {primary && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', String.fromCharCode(92)+'u003c')} />}
+  {primary && nativeAlternates.length>1 && nativeAlternates.map(a=><link rel="alternate" hreflang={a.locale} href={a.href}/>)}
+ </Fragment>
+ <div class="gr" data-reader data-pagefind-body={primary ? "" : undefined} data-focus={c.focus} data-exit={c.exit} data-mark={c.mark} data-saved={c.saved} data-failed={c.failed} data-series={selected&&!archived?selected.id:undefined} data-key={key} data-slug={entry.slug}>
   <nav class="gr-crumb" aria-label={c.back}><a href={url(gardenPath(locale))}>luvich</a><span aria-hidden="true">/</span><a href={url(gardenPath(locale,section))}>{sectionTitle}</a></nav>
   <header class="gr-hero" id="reader-top">
    <div class="gr-kicker">{archived?c.archived:selected?selected[locale]:worldTitle||entry.data.category||(vi?'Ghi chép':'Journal')}</div>
-   <h1 lang={language}>{entry.data.title}</h1>
+   <h1 lang={language} data-pagefind-meta={primary ? "title" : undefined}>{entry.data.title}</h1>
    {entry.data.description&&<p lang={language}>{entry.data.description}</p>}
    <div class="gr-meta"><span>{profileConfig.name}</span><time datetime={entry.data.published.toISOString()}>{date}</time>{Number(remarkPluginFrontmatter.minutes)>0&&<span>{remarkPluginFrontmatter.minutes} {c.minutes}</span>}{language.split('-')[0]!==locale&&<span lang={language}>{language.toUpperCase()}</span>}</div>
    {language.split('-')[0]!==locale&&<p class="gr-language-note">{c.untranslated}</p>}
@@ -70,9 +90,10 @@ const date=new Intl.DateTimeFormat(locale,{dateStyle:'long',timeZone:'UTC'}).for
    {toc.length>0&&<aside class="gr-toc"><details open><summary>{c.contents}</summary><nav aria-label={c.contents}><ol>{toc.map(h=><li data-depth={h.depth}><a href={`#${h.slug}`}>{h.text.replace(/\s*#\s*$/, '')}</a></li>)}</ol></nav></details></aside>}
    <article class="gr-article" lang={language}>
     <div class="gr-prose" data-reader-body><Content/></div>
-    <footer class="gr-end"><span class="gr-kicker">{c.end}</span>{licenseConfig.enable&&<p>{profileConfig.name} · <a href={licenseConfig.url}>{licenseConfig.name}</a></p>}<div class="gr-end-actions"><a class="g-btn" href={url(gardenPath(locale,section))}>{sectionTitle} ↗</a>{selected&&!archived&&<button type="button" data-reader-mark hidden aria-pressed="false">{c.mark}</button>}<a href={original}>{c.original} ↗</a><a href="#reader-top">{c.top} ↑</a></div><p data-reader-status role="status" hidden></p></footer>
+    <footer class="gr-end"><span class="gr-kicker">{c.end}</span>{licenseConfig.enable&&<p>{profileConfig.name} · <a href={licenseConfig.url}>{licenseConfig.name}</a></p>}<div class="gr-end-actions"><a class="g-btn" href={url(gardenPath(locale,section))}>{sectionTitle} ↗</a>{selected&&!archived&&<button type="button" data-reader-mark hidden aria-pressed="false">{c.mark}</button>}{!primary && <a href={original+(commentsEnabled?'#comments':'')}>{commentsEnabled?c.original:(vi?'Bài viết chính':'Canonical article')} ↗</a>}{primary&&commentsEnabled&&<a href="#comments">{vi?'Bình luận':'Comments'} ↓</a>}<a href="#reader-top">{c.top} ↑</a></div><p data-reader-status role="status" hidden></p></footer>
     {(previous||next)&&<nav class="gr-journey" aria-label={nav.journey}><div class="gr-journey-head"><span class="gr-kicker">{nav.journey}</span><a href={url(gardenPath(locale,section))}>{nav.chapter} {chapterIndex+1} / {chapters.length} ↗</a></div><div class="gr-neighbors">{previous?<a href={getGardenPostUrl(previous[1].slug,locale)} hreflang={postLocale(previous[1].data.lang)} rel="prev"><span>← {nav.previous}</span><strong lang={postLocale(previous[1].data.lang)}>{previous[1].data.title}</strong></a>:<span aria-hidden="true"></span>}{next&&<a href={getGardenPostUrl(next[1].slug,locale)} hreflang={postLocale(next[1].data.lang)} rel="next"><span>{nav.next} →</span><strong lang={postLocale(next[1].data.lang)}>{next[1].data.title}</strong></a>}</div></nav>}
     {related.length>0&&<section class="gr-related"><h2>{nav.related}</h2>{archived&&<p>{nav.archive}</p>}<ul>{related.map(p=><li><a href={getGardenPostUrl(p.slug,locale)} hreflang={postLocale(p.data.lang)}><span lang={postLocale(p.data.lang)}>{p.data.title}</span><span aria-hidden="true">↗</span></a></li>)}</ul></section>}
+    {primary&&commentsEnabled&&<section id="comments" class="gr-comments" data-pagefind-ignore><h2>{vi?'Bình luận':'Comments'}</h2><Giscus lang={locale}/></section>}
    </article>
   </div>
  </div>

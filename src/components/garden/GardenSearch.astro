@@ -5,6 +5,7 @@ import { gardenPath, isArchived, postWorld, series, worlds, type World } from '.
 import { getSortedPostsList } from '../../utils/content-utils';
 import { getGardenPostUrl, url } from '../../utils/url-utils';
 import { publicSearchPosts, type SearchEntry } from '../../utils/garden-search';
+import { labs, catalogLabPath } from '../../utils/lab-catalog';
 interface Props {locale: GardenLocale}
 const {locale}=Astro.props;
 const vi=locale==='vi', c=gardenCopy[locale];
@@ -21,19 +22,7 @@ for(const p of publicSearchPosts(await getSortedPostsList())) {
 for(const s of series) entries.push({title:s[locale],description:vi?s.viDesc:s.enDesc,keywords:`${s.vi} ${s.en} ${s.viDesc} ${s.enDesc} ${worldKeys[s.world]}`,href:url(gardenPath(locale,`series/${s.id}`)),kind:'series',lang:locale,label:`Series · ${names[s.world]}`});
 for(const w of worlds) entries.push({title:names[w],description:descriptions[w],keywords:worldKeys[w],href:url(gardenPath(locale,w)),kind:'world',lang:locale,label:labels.world});
 entries.push({title:vi?'Kho lưu trữ':'Archive',description:vi?'Những ghi chép từ phiên bản trước.':'Earlier writings.',keywords:'kho bài viết archive lưu trữ',href:url(gardenPath(locale,'archive')),kind:'world',lang:locale,label:labels.world});
-const labs=[
- ['tensor','Chơi với tensor','Play with tensors','tensor slice lát cắt 3D'],
- ['determinant','Khi diện tích biến mất','When area disappears','determinant định thức rank hạng diện tích'],
- ['matrix-completion','Một ô chưa biết','A missing entry','matrix completion khôi phục ma trận dữ liệu rank'],
- ['lights-out','Tắt những vì sao','Switch off the stars','lights out game puzzle câu đố'],
- ['linear-transform','Biến đổi tuyến tính','Linear transformation','matrix ma trận shear reflection ánh xạ'],
- ['quadratic','Hàm bậc hai','Quadratic function','parabola parabol nghiệm biệt thức'],
- ['chart','Biểu đồ tương tác','Interactive chart','scatter line bar dữ liệu biểu đồ'],
- ['geometry-3d','Bóng của một vector','Shadow of a vector','projection hình chiếu vector 3D geometry'],
- ['figure','Hình có chú thích','Annotated figure','hotspots hình ảnh'],
- ['image-compare','So sánh hình ảnh','Image comparison','before after trước sau shear'],
-];
-for(const [id,v,e,k] of labs) entries.push({title:vi?v:e,description:vi?'Thử nghiệm tương tác Luvich Lab.':'An interactive Luvich Lab experiment.',keywords:`${v} ${e} ${k}`,href:url(`/lab-embed/${locale}/${id}/`),kind:'lab',lang:locale,label:'Luvich Lab'});
+for(const [id,v,e,k] of labs) entries.push({title:vi?v:e,description:vi?'Thử nghiệm tương tác Luvich Lab.':'An interactive Luvich Lab experiment.',keywords:`${v} ${e} ${k}`,href:url(catalogLabPath(locale,id)),kind:'lab',lang:locale,label:'Luvich Lab'});
 const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một bài viết, một hành trình hay một thử nghiệm để bắt đầu.',placeholder:'Ví dụ: tensor, định thức, văn học…',all:'Tất cả',query:'Từ khóa',filter:'Loại nội dung',language:'Ngôn ngữ bài viết',clear:'Xóa',results:'kết quả',empty:'Chưa tìm thấy kết quả. Thử từ khóa khác hoặc bỏ bộ lọc.',note:'Tìm theo tiêu đề, mô tả, chủ đề và thẻ. Bản nháp không xuất hiện.',nojs:'Bật JavaScript để tìm kiếm và lọc; bạn vẫn có thể mở các liên kết bên dưới.'}:{title:'What are you curious about?',intro:'Find an article, a journey or an experiment to get started.',placeholder:'Try tensor, determinant, literature…',all:'All',query:'Search query',filter:'Content type',language:'Article language',clear:'Clear',results:'results',empty:'No results. Try a different search or clear your filters.',note:'Search titles, descriptions, topics and tags. Drafts are excluded.',nojs:'Enable JavaScript for search and filtering; the links below still work.'};
 ---
 <GardenLayout locale={locale} section="search" pageTitle={vi?'Tìm kiếm':'Search'}>

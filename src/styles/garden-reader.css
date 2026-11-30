@@ -89,3 +89,7 @@
 @media (max-width:800px){
   .gr-prose :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:var(--gr-anchor-offset,130px)}
 }
+
+/* Comments stay at the original /posts/ pathname; only canonical readers load Giscus. */
+.gr-comments{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--g-line);min-width:0;scroll-margin-top:var(--gr-anchor-offset,80px)}
+.gr-comments iframe{max-width:100%}

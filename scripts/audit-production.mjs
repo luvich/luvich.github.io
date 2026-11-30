@@ -33,6 +33,8 @@ const html=files.filter(f=>f.endsWith('.html'));
 assert.ok(html.length>0,'No built HTML');
 const tagAttrs=tag=>Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(m=>[m[1].toLowerCase(),m[2]??m[3]??m[4]]));
 let preview=0, testArticle=false;
+const officialUrls=new Set();
+const site="https://luvich.github.io";
 for(const f of html){
   const rel=relative(f), doc=await readFile(f,'utf8');
   if(/(?:^|\/)test-publishing(?:\/|\.|$)/.test(rel))testArticle=true;
@@ -41,8 +43,14 @@ for(const f of html){
   const links=[...head.matchAll(/<link\b[^>]*>/gi)].map(m=>tagAttrs(m[0]));
   const meta=(key)=>metas.find(m=>m.name===key||m.property===key)?.content;
   const garden=/^(?:garden|en)\//.test(rel), embed=rel.startsWith('lab-embed/');
-  if(garden||embed){assert.match(meta('robots')??'',/\bnoindex\b/i,`Preview indexed: ${rel}`);preview++;}
-  if(garden||rel.startsWith('posts/')){
+  const home=rel==='index.html', post=rel.startsWith('posts/');
+  const pathname='/'+rel.replace(/index\.html$/, '');
+  const indexable=isIndexableUrl(site+pathname);
+  if(garden||embed||home||post){
+    if(!indexable){assert.match(meta('robots')??'',/\bnoindex\b/i,`Private/alias indexed: ${rel}`);preview++;}
+    else {assert.doesNotMatch(meta('robots')??'',/\bnoindex\b/i,`Official page noindex: ${rel}`);officialUrls.add(pathname);}
+  }
+  if(home||post||garden){
     const canonical=links.filter(l=>l.rel==='canonical');
     assert.equal(canonical.length,1,`Canonical count: ${rel}`);
     assert.match(canonical[0].href??'',/^https:\/\//,`Canonical URL: ${rel}`);
@@ -50,15 +58,28 @@ for(const f of html){
     for(const k of ['og:image','og:url','twitter:image'])assert.match(meta(k),/^https?:\/\//,`${rel}: invalid ${k}`);
     const image=new URL(meta('og:image')), origin=new URL(canonical[0].href).origin;
     if(image.origin===origin){const file=path.resolve(dist,'.'+decodeURIComponent(image.pathname));assert.ok(file.startsWith(dist+path.sep));assert.ok((await stat(file)).isFile(),`Missing share image: ${image.pathname}`);}
-    if(/^(?:garden|en)\/read\//.test(rel))assert.match(new URL(canonical[0].href).pathname,/^\/posts\//,`Reader canonical: ${rel}`);
+    const canonicalPath=new URL(canonical[0].href).pathname;
+    if(indexable)assert.equal(canonicalPath,pathname,`Official canonical: ${rel}`);
+    if(rel==='garden/index.html')assert.equal(canonicalPath,'/','Duplicate home canonical');
+    if(/^(?:garden|en)\/read\//.test(rel)){
+      const expected=pathname.replace(/^\/(?:garden|en)\/read\//,'/posts/');
+      assert.equal(canonicalPath,expected,`Reader canonical: ${rel}`);
+      assert.ok(files.includes(path.join(dist,expected.slice(1),'index.html')),`Missing canonical post: ${expected}`);
+      assert.ok(!doc.includes('data-pagefind-body'),`Alias indexed by Pagefind: ${rel}`);
+    }
+    if(home)assert.ok(doc.includes('data-living-lens'),'Root still uses legacy homepage');
+    if(post){assert.ok(doc.includes('data-reader-body'),`Legacy reader emitted: ${rel}`);assert.ok(doc.includes('data-pagefind-body'),`Post missing Pagefind body: ${rel}`);}
   }
   for(const m of doc.matchAll(/<a\b[^>]*>/gi)){const href=tagAttrs(m[0]).href??'';assert.ok(!/^\/dev(?:\/|$)/.test(href),`Dev navigation: ${rel}`);}
 }
 const sitemaps=files.filter(f=>/^sitemap-\d+\.xml$/.test(path.basename(f)));
 assert.ok(sitemaps.length,'No sitemap');
 let indexed=0;
-for(const f of sitemaps){const xml=await readFile(f,'utf8');for(const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)){assert.ok(isIndexableUrl(m[1]),`Noindex URL in sitemap: ${m[1]}`);indexed++;}}
+const sitemapPaths=new Set();
+for(const f of sitemaps){const xml=await readFile(f,'utf8');for(const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)){assert.ok(isIndexableUrl(m[1]),`Noindex URL in sitemap: ${m[1]}`);sitemapPaths.add(new URL(m[1]).pathname);indexed++;}}
 assert.ok(indexed>0,'Empty sitemap');
+for(const route of officialUrls)assert.ok(sitemapPaths.has(route),`Missing official URL in sitemap: ${route}`);
+for(const route of ['/','/en/'])assert.ok(officialUrls.has(route),`Missing official homepage: ${route}`);
 const robots=await readFile(path.join(dist,'robots.txt'),'utf8');assert.ok(!/Disallow:\s*\/_astro\//i.test(robots),'CSS/JS blocked in robots');
 const js=files.filter(f=>f.endsWith('.js')&&relative(f).startsWith('_astro/'));
 const sizes=await Promise.all(js.map(async f=>({path:relative(f),bytes:(await stat(f)).size})));

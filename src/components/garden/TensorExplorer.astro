@@ -1,0 +1,138 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const {locale}=Astro.props;
+const vi=locale==='vi';
+const names=['i','j','k'];
+---
+<section class="tx" data-tensor-explorer data-locale={locale}>
+  <header class="tx-head">
+    <p class="tx-kicker">✳ LUVICH LAB / 001 · TENSOR EXPLORER</p>
+    <h1>{vi?'Một thế giới trong khối dữ liệu':'A world inside a block of data'}</h1>
+    <p>{vi?'Hãy tưởng tượng một tòa nhà chứa những con số. Mỗi phòng có một địa chỉ. Bạn có thể nhìn cả tòa nhà, một tầng, hoặc một hàng phòng — rồi xếp những con số ấy thành ma trận.':'Imagine a building full of numbers. Each room has an address. Explore the whole building, a floor, or a line of rooms — then rearrange those numbers into a matrix.'}</p>
+  </header>
+  <fieldset class="tx-controls" data-controls disabled>
+    <legend>{vi?'Tạo tensor':'Build a tensor'}</legend>
+    <div class="tx-dims">
+      {['I','J','K'].map((a,n)=><label>{a}<select data-dim={n}>{[1,2,3,4,5].map(v=><option value={v} selected={v===3}>{v}</option>)}</select></label>)}
+      <button type="button" data-example>2 × 3 × 4</button>
+      <button type="button" data-reset>{vi?'Đặt lại giá trị':'Reset values'}</button>
+    </div>
+    <p class="tx-note">{vi?'Tensor bậc 3, mỗi chiều từ 1 đến 5. Giá trị mặc định 100i + 10j + k; khi đổi kích thước, các ô còn tồn tại được giữ nguyên.':'Order-three tensor, each dimension from 1 to 5. Default value 100i + 10j + k; resizing preserves overlapping entries.'}</p>
+    <p class="tx-note tx-view-heading">{vi?'01 / Khám phá cấu trúc':'01 / Explore the structure'}</p>
+    <div class="tx-mode" role="group" aria-label={vi?'Cách quan sát tensor':'Tensor view'}>
+      <button type="button" data-view="all" aria-pressed="true">{vi?'Toàn khối':'All entries'}</button>
+      <button type="button" data-view="slice" aria-pressed="false">{vi?'Lát cắt':'Slice'}</button>
+      <button type="button" data-view="fiber" aria-pressed="false">Fiber</button>
+    </div>
+    <div class="tx-grid tx-explore-grid" data-view-layout="all">
+      <div class="tx-panel">
+        <div class="tx-panel-head"><strong data-shape>3 × 3 × 3</strong><span data-total>27</span></div>
+        <div class="tx-entry tx-slice-controls" data-slice-controls hidden>
+          <label>{vi?'Chỉ số cố định':'Fixed axis'}<select data-slice-axis><option value="0">i</option><option value="1">j</option><option value="2" selected>k</option></select></label>
+          <label>{vi?'Lát số':'Slice number'}<select data-slice-index><option value="0">1</option></select></label>
+        </div>
+        <div class="tx-entry" data-fiber-controls hidden>
+          <label>{vi?'Hướng fiber':'Fiber direction'}<select data-fiber-axis><option value="0">i</option><option value="1">j</option><option value="2">k</option></select></label>
+        </div>
+        <p class="tx-note" data-view-status aria-live="polite"></p>
+        <div class="tx-stage"><svg data-cube viewBox="0 0 400 300" role="img" aria-label={vi?'Tensor và fiber đang chọn':'Tensor and selected fiber'}></svg></div>
+        <div class="tx-view"><button type="button" data-rotate="-1" aria-label={vi?'Xoay trái':'Rotate left'}>←</button><button type="button" data-rotate="1" aria-label={vi?'Xoay phải':'Rotate right'}>→</button><label class="tx-spread">{vi?'Tách lớp':'Spacing'} <input type="range" data-spread min="0" max="100" value="35"/></label><label class="tx-toggle"><input type="checkbox" data-labels checked/> {vi?'Giá trị':'Values'}</label></div>
+        <p class="tx-note">{vi?'Kéo ngang để xoay. Viền trắng: phần tử đang chọn. Chọn i, j, k ở dưới để đổi phần tử, lát cắt hoặc fiber đang xem.':'Drag sideways to rotate. White outline: selected entry. Use i, j, k below to choose an entry, slice or fiber.'}</p>
+        <div class="tx-entry">
+          {names.map((a,n)=><label>{a}<select data-index={n} aria-label={a}>{[1,2,3].map(v=><option value={v-1}>{v}</option>)}</select></label>)}
+          <label>{vi?'Giá trị':'Value'}<input data-value type="number" min="-999" max="999" step="1" value="111" required/></label>
+          <button type="button" data-save>{vi?'Ghi':'Set'}</button>
+        </div>
+        <p data-error class="tx-error" role="alert"></p>
+      </div>
+    </div>
+    <section class="tx-unfold" aria-label={vi?'Unfolding tensor':'Tensor unfolding'}>
+      <header class="tx-chapter"><p class="tx-kicker">02 / TENSOR UNFOLDING</p><h2>{vi?'Từ khối dữ liệu đến ma trận':'From a block to a matrix'}</h2><p>{vi?'Nếu lấy từng hàng phòng ra khỏi tòa nhà rồi đặt cạnh nhau, ta được một ma trận. Hãy chọn hướng lấy fiber và xem các cột được ghép lại.':'Take each line of rooms out of the building and place them side by side. Choose a fiber direction and see how the columns fit together.'}</p></header>
+      <div class="tx-mode" role="group" aria-label={vi?'Mode unfolding':'Unfolding mode'}>
+        {[0,1,2].map(m=><button type="button" data-mode={m} aria-pressed={m===0}>Mode {m+1} · {names[m]}</button>)}
+      </div>
+      <div class="tx-grid tx-unfold-grid">
+      <div class="tx-panel"><div class="tx-panel-head"><strong>{vi?'Fiber được lấy ra':'Extracted fiber'}</strong><span data-unfold-shape></span></div><div class="tx-stage tx-stage-small"><svg data-unfold-cube viewBox="0 0 400 300" role="img" aria-label={vi?'Fiber được lấy ra':'Extracted fiber'}></svg></div><p class="tx-note">{vi?'Các ô vàng chính là các phần tử của một cột trong ma trận.':'The gold cells are the entries of one matrix column.'}</p></div>
+      <div class="tx-panel tx-fiber-panel">
+        <div class="tx-panel-head"><strong>{vi?'A / Lấy một fiber':'A / Extract a fiber'}</strong><span data-col></span></div>
+        <p class="tx-note" data-fiber-label></p>
+        <div class="tx-vector" data-vector></div>
+        <div class="tx-view"><button type="button" data-prev>{vi?'← Fiber trước':'← Previous'}</button><button type="button" data-next>{vi?'Fiber tiếp →':'Next fiber →'}</button></div>
+        <p class="tx-note">{vi?'Một fiber là vector thu được khi chỉ một chỉ số thay đổi, hai chỉ số còn lại cố định.':'A fiber is a vector obtained by varying one index while keeping the other two fixed.'}</p>
+        <details class="tx-math-detail"><summary>{vi?'Quy tắc chỉ số (tùy chọn)':'Index convention (optional)'}</summary><div class="tx-rule" data-rule></div></details>
+      </div>
+    </div>
+    <div class="tx-panel tx-matrix-panel">
+      <div class="tx-panel-head"><strong>{vi?'B / Ghép các fiber thành ma trận':'B / Assemble the fibers into a matrix'}</strong><span data-matrix-shape></span></div>
+      <p class="tx-note">{vi?'Chọn một cột hoặc một ô để đối chiếu với tensor. Cuộn ngang nếu ma trận rộng.':'Select a column or cell to trace it back to the tensor. Scroll horizontally for wider matrices.'}</p>
+      <label class="tx-toggle"><input type="checkbox" data-assemble/> {vi?'Ghép từng cột (dùng nút Fiber tiếp)':'Assemble column by column (use Next fiber)'}</label>
+      <p class="tx-note" data-assembly-status></p>
+      <div class="tx-matrix-scroll" tabindex="0" role="region" aria-label={vi?'Ma trận unfolding, cuộn ngang':'Unfolded matrix, horizontal scroll'}><table data-matrix></table></div>
+      <p class="tx-note" data-map aria-live="polite"></p>
+    </div>
+    <div class="tx-insight"><strong>{vi?'Điều cần nhận ra':'What to notice'}</strong><p>{vi?'Unfolding chỉ sắp xếp lại các phần tử, không thay đổi giá trị hay số phần tử. Ba mode có thể cho ba kích thước ma trận khác nhau. Đây là bước chuẩn bị để hiểu hạng đa tuyến tính và phân rã Tucker.':'Unfolding rearranges entries without changing their values or count. The three modes can have different matrix shapes. This prepares us for multilinear rank and Tucker decomposition.'}</p></div>
+    </section>
+  </fieldset>
+  <noscript><p>{vi?'Cần bật JavaScript để khám phá tensor.':'Enable JavaScript to explore the tensor.'}</p></noscript>
+</section>
+<script>
+  import { mountTensorExplorer } from './tensor-explorer-ui';
+  document.querySelectorAll<HTMLElement>('[data-tensor-explorer]').forEach(mountTensorExplorer);
+</script>
+<style>
+  .tx{color:#edf4e9;background:linear-gradient(145deg,#203e3c,#10272b);border-radius:24px;padding:clamp(.85rem,3vw,2.2rem);min-width:0;overflow-wrap:anywhere;font:400 .95rem/1.6 var(--g-ui,system-ui)}
+  .tx h1{font:500 clamp(1.65rem,4vw,3rem)/1.2 var(--g-display,serif);color:#f5eddc;margin:.4rem 0}.tx p{margin:.5rem 0 1rem}.tx-kicker{letter-spacing:.12em;color:#b6d9c8;font-size:.72rem;font-weight:600}.tx-head{max-width:68ch}.tx-controls{padding:0;border:0;margin:1rem 0 0;min-width:0}.tx-controls legend{font-weight:600;color:#e8e0c8;padding:0;margin-bottom:.5rem}.tx-dims,.tx-mode,.tx-view,.tx-entry{display:flex;align-items:end;flex-wrap:wrap;gap:.45rem .65rem}.tx-dims label,.tx-entry label{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem}.tx button,.tx select,.tx input[type=number]{font:inherit;color:#eef5ec;background:#142e33;border:1px solid #789c91;border-radius:8px;padding:.35rem .65rem;min-height:44px;max-width:100%;box-sizing:border-box}.tx button{cursor:pointer}.tx button[aria-pressed=true],.tx button[data-active=true]{background:#e9c479;color:#142e33;border-color:#f4dca6;font-weight:600}.tx :is(button,select,input):focus-visible,.tx-matrix-scroll:focus-visible{outline:2px solid #fff4cf;outline-offset:2px}.tx button:disabled{opacity:.5;cursor:default}.tx input[type=number]{width:6rem}.tx-note{font-size:.82rem;color:#c7dcd4;line-height:1.55}.tx-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;margin-top:1rem}.tx-panel{min-width:0;background:#10292e;border:1px solid #557a72;border-radius:15px;padding:clamp(.7rem,2vw,1.2rem)}.tx-panel-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem;color:#f5e4b9;margin-bottom:.65rem}.tx-panel-head span{font-variant-numeric:tabular-nums;font-size:.83rem}.tx [data-cube]{width:100%;height:auto;display:block;max-height:390px;margin:.25rem auto;overflow:visible;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}.tx-toggle{display:flex;align-items:center;gap:.4rem;min-height:44px}.tx-toggle input{accent-color:#e9c479}.tx-error{color:#ffbba6;font-size:.82rem;min-height:1em;margin:0!important}.tx-vector{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;margin:1rem 0;padding:.35rem .75rem;width:max-content;max-width:100%;border-left:2px solid #e9c479;border-right:2px solid #e9c479;border-radius:5px}.tx-vector button{font-variant-numeric:tabular-nums;min-width:5rem}.tx-rule{padding:.7rem;border-left:2px solid #e9c479;color:#f5e4b9;font-size:.9rem;white-space:pre-line}.tx-matrix-panel{margin-top:1rem}.tx-matrix-scroll{overflow-x:auto;max-width:100%;padding:4px;overscroll-behavior-x:contain}.tx table{border-collapse:separate;border-spacing:4px;width:max-content;min-width:100%;font-variant-numeric:tabular-nums;color:#edf4e9}.tx th{font-size:.75rem;font-weight:500;text-align:center;white-space:nowrap}.tx td{padding:0;text-align:center}.tx td button,.tx th button{width:100%;min-width:44px;white-space:nowrap;padding:.3rem .5rem}.tx td button[data-pending=true]{opacity:.55}.tx td button[data-in-fiber=true]:not([data-active=true]){border-color:#e9c479;color:#f5d998;background:#34433b}.tx-insight{margin-top:1rem;background:#24433f;padding:1rem;border-radius:12px}.tx-insight p{margin:.3rem 0}.tx-mode{margin-top:1rem}@media(max-width:700px){.tx-grid{grid-template-columns:minmax(0,1fr)}.tx-dims,.tx-entry{gap:.4rem}.tx [data-cube]{max-height:310px}}
+  .tx [hidden]{display:none!important}.tx-grid[data-view-layout="all"],.tx-grid[data-view-layout="slice"]{grid-template-columns:minmax(0,1fr)}.tx .tx-view-heading{margin:1rem 0 .35rem;color:#f5e4b9;font-weight:600}.tx .tx-view-heading+.tx-mode{margin-top:0}.tx-slice-controls{margin-bottom:.5rem}
+  .tx{background:radial-gradient(ellipse at 82% 0%,#355e54 0,transparent 38%),linear-gradient(145deg,#203e3c,#10272b)}
+  .tx-explore-grid{grid-template-columns:minmax(0,1fr)}
+  .tx-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 44%,#26504f 0%,#122c33 50%,#102329 100%);border:1px solid #52776d55}
+  .tx-stage:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,#b8e5d630 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(ellipse,#000 0%,transparent 78%)}
+  .tx-stage [data-cube]{max-height:480px}.tx-stage [data-unfold-cube]{display:block;width:100%;height:auto;max-height:300px}
+  .tx-unfold{margin-top:clamp(1.8rem,5vw,3.8rem);padding-top:clamp(1rem,3vw,2rem);border-top:1px solid #80ab9466;min-width:0}
+  .tx-chapter h2{font:500 clamp(1.45rem,3vw,2.25rem)/1.25 var(--g-display,serif);color:#f5eddc;margin:.4rem 0}.tx-chapter p{max-width:68ch;color:#d1e5db}
+  .tx-math-detail summary{cursor:pointer;color:#e9c479;font-size:.83rem}.tx-math-detail .tx-rule{margin-top:.5rem}
+  .tx-spread{display:flex;align-items:center;gap:.5rem;min-height:44px;flex-wrap:wrap}.tx-spread input{max-width:115px;accent-color:#e9c479}
+  .tx button{transition:background-color .16s,border-color .16s,box-shadow .16s}.tx button:not(:disabled):hover{border-color:#e9c479;box-shadow:0 0 12px #e9c47925}.tx td button[data-active=true]{box-shadow:0 0 12px #e9c47935}
+  @media(prefers-reduced-motion:reduce){.tx button{transition:none}}
+  @media(max-width:700px){.tx-stage [data-cube]{max-height:310px}.tx-stage [data-unfold-cube]{max-height:240px}}
+  /* Matrix rows and buttons are created at runtime, without Astro scope attributes. */
+  .tx-matrix-scroll :global(table[data-matrix]) {
+    display:table; table-layout:auto; width:max-content; min-width:100%;
+    border-collapse:separate; border-spacing:6px; margin:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] thead) {display:table-header-group}
+  .tx-matrix-scroll :global(table[data-matrix] tbody) {display:table-row-group}
+  .tx-matrix-scroll :global(table[data-matrix] tr) {display:table-row}
+  .tx-matrix-scroll :global(table[data-matrix] th),
+  .tx-matrix-scroll :global(table[data-matrix] td) {
+    display:table-cell; padding:0; text-align:center; vertical-align:middle;
+    white-space:nowrap; border:0;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] th:first-child) {
+    min-width:58px; color:#b6d9c8; font-weight:600; font-size:.82rem;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] button) {
+    display:grid; place-items:center; box-sizing:border-box;
+    width:100%; min-width:54px; min-height:44px; margin:0;
+    padding:.4rem .55rem; font:inherit; font-variant-numeric:tabular-nums;
+    text-align:center; white-space:nowrap; cursor:pointer;
+    color:#edf4e9; background:#17363a; border:1px solid #52776d;
+    border-radius:7px;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] thead button) {
+    font-size:.82rem; font-weight:600; color:#b6d9c8; background:#10292e;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] button[data-pending=true]) {opacity:.48}
+  .tx-matrix-scroll :global(table[data-matrix] button[data-in-fiber=true]) {
+    color:#f5d998; background:#34433b; border-color:#e9c479;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] button[aria-pressed=true]) {
+    color:#142e33; background:#e9c479; border-color:#f4dca6; font-weight:600;
+  }
+  .tx-matrix-scroll :global(table[data-matrix] button:hover),
+  .tx-matrix-scroll :global(table[data-matrix] button:focus-visible) {
+    outline:2px solid #e9c479; outline-offset:1px;
+  }
+</style>

@@ -29,7 +29,7 @@ const label = (lang?:string) => postLocale(lang).split('-')[0] !== locale ? post
 <GardenLayout locale={locale}>
 
   <section class="g-hero g-hero-v3 g-hero-editorial">
-    <div class="g-hero-copy"><div class="g-eyebrow">✳ {c.eyebrow}</div><h1>{c.hero}<br/><em>{c.emphasis}</em></h1><p>{c.intro}</p><div class="g-hero-actions"><a class="g-btn" href="#garden-paths">{c.explore} <span aria-hidden="true">↘</span></a><a class="g-hero-lab" href="#g-lab-title">Luvich Lab ↗</a></div><span class="g-hero-signature"><span class="g-live-dot" aria-hidden="true"></span> {vi?'TOÁN HỌC / VĂN CHƯƠNG / TÒ MÒ':'MATHEMATICS / LITERATURE / CURIOSITY'}</span></div>
+    <div class="g-hero-copy"><div class="g-eyebrow">✳ {c.eyebrow}</div><h1>{c.hero}<br/><em>{c.emphasis}</em></h1><p>{c.intro}</p><div class="g-hero-actions"><a class="g-btn" href="#garden-paths">{c.explore} <span aria-hidden="true">↘</span></a><a class="g-hero-lab" href={url(gardenPath(locale,'lab'))}>Luvich Lab ↗</a></div><span class="g-hero-signature"><span class="g-live-dot" aria-hidden="true"></span> {vi?'TOÁN HỌC / VĂN CHƯƠNG / NHỮNG CÂU CHUYỆN BÊN LỀ':'MATHEMATICS / LITERATURE / STORIES ON THE SIDE'}</span></div>
     <LivingLens locale={locale}/>
   </section>
   <section id="garden-paths" class="g-section"><div class="g-section-head"><div><span class="g-section-index">01 / {vi?'KHÁM PHÁ':'EXPLORE'}</span><h2>{c.explore}</h2></div><span class="g-section-note">{vi?'Bốn thế giới, vô số câu hỏi.':'Four worlds, endless questions.'}</span></div><div class="g-bento g-art-gallery g-cinematic-gallery">
@@ -50,7 +50,7 @@ const label = (lang?:string) => postLocale(lang).split('-')[0] !== locale ? post
       <div class="g-world-caption"><div><h3>{c.play}</h3><p>{c.playDesc}</p></div><span class="g-world-arrow" aria-hidden="true">↗</span></div>
     </a>
   </div></section>
-  <TensorLab locale={locale}/>
+  <TensorLab locale={locale} catalogHref={url(gardenPath(locale,'lab'))}/>
   <section class="g-section g-journal g-journal-edition" aria-labelledby="g-journal-title">
     <div class="g-section-head"><div><span class="g-section-index">02 / {vi?'GHI CHÉP':'JOURNAL'}</span><h2 id="g-journal-title">{c.latest}</h2></div><a class="g-text-link" href={url(gardenPath(locale,'archive'))}>{c.archive} ↗</a></div>
     {posts.some(p=>postLocale(p.data.lang).split('-')[0]!==locale)&&<p class="g-muted">{vi?'Một số bài chỉ có bản gốc.':'Some articles are available in their original language only.'}</p>}

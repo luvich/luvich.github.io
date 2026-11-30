@@ -12,10 +12,15 @@ import { gardenCopy, gardenRoutes, locales, type GardenLocale } from '../i18n/ga
 import { url } from '../utils/url-utils';
 import { gardenPath } from '../utils/garden-catalog';
 import { defaultSocialCover } from '../utils/social-cover';
+import { isIndexableUrl } from '../lib/production-policy.mjs';
 interface Props { locale: GardenLocale; section?: string; pageTitle?: string; description?: string; canonical?: string; socialImage?: string; article?: boolean; languageSections?: Partial<Record<GardenLocale,string>> }
 const {locale, section = "", pageTitle, description, canonical, socialImage = defaultSocialCover, article = false, languageSections} = Astro.props;
 const c = gardenCopy[locale];
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const indexable = isIndexableUrl(pageUrl);
+const canonicalUrl = canonical || (Astro.url.pathname.replace(/\/+$/, '') === '/garden'
+  ? new URL(url('/'), Astro.site ?? Astro.url).href : pageUrl);
+const sectionAlternates = !article && indexable && section !== 'search';
 const metaTitle = `${pageTitle || c.title} — Luvich`;
 const metaDescription = description || c.description;
 const shareImage = new URL(socialImage, Astro.site ?? Astro.url).href;
@@ -38,10 +43,11 @@ const motionCopy = locale === 'vi'
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{metaTitle}</title>
   <meta name="description" content={metaDescription} />
-  <link rel="canonical" href={canonical || pageUrl} />
+  <link rel="canonical" href={canonicalUrl} />
+  {sectionAlternates && locales.map(l => <link rel="alternate" hreflang={l} href={new URL(url(gardenPath(l, section)), Astro.site ?? Astro.url).href} />)}
   <meta property="og:site_name" content="Luvich" />
   <meta property="og:type" content={article?'article':'website'} />
-  <meta property="og:url" content={pageUrl} />
+  <meta property="og:url" content={canonicalUrl} />
   <meta property="og:title" content={metaTitle} />
   <meta property="og:description" content={metaDescription} />
   <meta property="og:image" content={shareImage} />
@@ -49,7 +55,8 @@ const motionCopy = locale === 'vi'
   <meta name="twitter:title" content={metaTitle} />
   <meta name="twitter:description" content={metaDescription} />
   <meta name="twitter:image" content={shareImage} />
-  <meta name="robots" content="noindex,follow" />
+  <meta name="robots" content={indexable ? "index,follow" : "noindex,follow"} />
+  <slot name="head" />
   <link rel="icon" href={url('/favicon/lens.svg')} type="image/svg+xml" />
   <script is:inline>
     (()=>{try{const saved=localStorage.getItem('theme');document.documentElement.dataset.gardenTheme=saved==='dark'||(saved!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{document.documentElement.dataset.gardenTheme='light'}})();
@@ -93,7 +100,7 @@ const motionCopy = locale === 'vi'
     </details>
   </div></header>
   <main id="garden-main" class="g-wrap" tabindex="-1"><slot /></main>
-  <footer class="g-footer"><div class="g-wrap g-footer-inner"><div>luvich · {c.footer} · {c.preview} · <a href={url('/')}>{c.legacy} ↗</a></div>
+  <footer class="g-footer"><div class="g-wrap g-footer-inner"><div>luvich · {c.footer} · Luvich 2.0 · <a href={url('/rss.xml')}>RSS ↗</a></div>
     <button type="button" id="garden-ambient-toggle" class="g-ambient-toggle" data-pause={motionCopy.pause} data-play={motionCopy.play} data-reduced={motionCopy.reduced} aria-pressed="false" hidden>
       <span aria-hidden="true">✳</span><span data-motion-label>{motionCopy.pause}</span>
     </button>

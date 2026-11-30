@@ -3,19 +3,20 @@ import FigureLab from '../../../components/garden/FigureLab.astro';
 import GeometryLab from '../../../components/garden/GeometryLab.astro';
 import ChartLab from '../../../components/garden/ChartLab.astro';
 import ConfigurableLab from '../../../components/garden/ConfigurableLab.astro';
-import TensorLab from '../../../components/garden/TensorLab.astro';
+import TensorExplorer from '../../../components/garden/TensorExplorer.astro';
 import DeterminantLab from '../../../components/garden/DeterminantLab.astro';
 import MatrixCompletionLab from '../../../components/garden/MatrixCompletionLab.astro';
 import LightsOutLab from '../../../components/garden/LightsOutLab.astro';
 import type { GardenLocale } from '../../../i18n/garden';
 import { gardenPath } from '../../../utils/garden-catalog';
+import { labs } from '../../../utils/lab-catalog';
 import { url } from '../../../utils/url-utils';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/lora/500.css';
 import '../../../styles/garden.css';
 export function getStaticPaths(){
-  return (['vi','en'] as const).flatMap(locale=>['tensor','determinant','matrix-completion','lights-out','linear-transform','quadratic','chart','geometry-3d','figure','image-compare'].map(kind=>({params:{locale,kind}})));
+  return (['vi','en'] as const).flatMap(locale=>labs.map(([kind])=>({params:{locale,kind}})));
 }
 const locale=Astro.params.locale as GardenLocale;
 const kind=Astro.params.kind;
@@ -29,14 +30,15 @@ const vi=locale==='vi';
 <body class="garden lab-embed-page">
   <nav class="lab-standalone-nav" aria-label={vi?'Điều hướng Luvich Lab':'Luvich Lab navigation'}>
     <a class="lab-standalone-home" href={url(gardenPath(locale))}>luvich</a>
-    <a href={url(gardenPath(locale,'search'))}>{vi?'← Tìm kiếm':'← Search'}</a>
+    <a href={url(gardenPath(locale,'lab'))}>{vi?'← Tất cả thí nghiệm':'← All experiments'}</a>
+    <a href={url(gardenPath(locale,'search'))}>{vi?'Tìm kiếm':'Search'}</a>
   </nav>
   <main data-embed-content>
     {(kind==='linear-transform'||kind==='quadratic')&&<ConfigurableLab locale={locale} kind={kind}/>}
     {(kind==='figure'||kind==='image-compare')&&<FigureLab locale={locale} kind={kind}/>}
     {kind==='geometry-3d'&&<GeometryLab locale={locale}/>}
     {kind==='chart'&&<ChartLab locale={locale}/>}
-    {kind==='tensor'&&<TensorLab locale={locale}/>}
+    {kind==='tensor'&&<TensorExplorer locale={locale}/>}
     {kind==='determinant'&&<DeterminantLab locale={locale}/>}
     {kind==='matrix-completion'&&<MatrixCompletionLab locale={locale}/>}
     {kind==='lights-out'&&<LightsOutLab locale={locale}/>}
@@ -49,7 +51,7 @@ const vi=locale==='vi';
   body.lab-embed-page{overflow-wrap:anywhere;}
   .lab-standalone-nav{display:none;}
   html[data-lab-standalone] body.lab-embed-page{background:var(--g-paper);min-height:100vh;}
-  html[data-lab-standalone] .lab-standalone-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:1280px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem);color:var(--g-ink);}
+  html[data-lab-standalone] .lab-standalone-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;max-width:1280px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem);color:var(--g-ink);}
   .lab-standalone-home{font-size:1.4rem;font-weight:700;letter-spacing:-.04em;}
   html[data-lab-standalone] .lab-embed-page main{max-width:1280px;margin:0 auto;padding:clamp(.75rem,3vw,2rem);}
 
