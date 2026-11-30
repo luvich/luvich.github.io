@@ -1,46 +1,145 @@
 ---
+// Self-hosted typefaces, including Vietnamese glyphs.
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/lora/500.css';
+import '@fontsource/lora/600.css';
+import '@fontsource/lora/400-italic.css';
 import '../styles/garden.css';
 import { gardenCopy, gardenRoutes, locales, type GardenLocale } from '../i18n/garden';
 import { url } from '../utils/url-utils';
-interface Props { locale: GardenLocale }
-const {locale} = Astro.props;
+import { gardenPath } from '../utils/garden-catalog';
+import { defaultSocialCover } from '../utils/social-cover';
+interface Props { locale: GardenLocale; section?: string; pageTitle?: string; description?: string; canonical?: string; socialImage?: string; article?: boolean; languageSections?: Partial<Record<GardenLocale,string>> }
+const {locale, section = "", pageTitle, description, canonical, socialImage = defaultSocialCover, article = false, languageSections} = Astro.props;
 const c = gardenCopy[locale];
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const metaTitle = `${pageTitle || c.title} — Luvich`;
+const metaDescription = description || c.description;
+const shareImage = new URL(socialImage, Astro.site ?? Astro.url).href;
+// Stable decorative positions, independent of locale and page render time.
+const motes = Array.from({length: 20}, (_, i) => ({
+  x: (i * 37 + 9) % 97 + 1,
+  y: (i * 61 + 13) % 94 + 3,
+  delay: -(i * 2.17 % 11),
+  duration: 6 + (i % 6) * 1.2,
+  size: i % 5 === 0 ? 4 : 2,
+}));
+const motionCopy = locale === 'vi'
+  ? {pause: 'Dừng chuyển động nền', play: 'Bật chuyển động nền', reduced: 'Nền tĩnh theo cài đặt thiết bị'}
+  : {pause: 'Pause ambient motion', play: 'Resume ambient motion', reduced: 'Static background (device preference)'};
 ---
 <!doctype html>
 <html lang={locale}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{c.title} — Luvich</title>
-  <meta name="description" content={c.description} />
+  <title>{metaTitle}</title>
+  <meta name="description" content={metaDescription} />
+  <link rel="canonical" href={canonical || pageUrl} />
+  <meta property="og:site_name" content="Luvich" />
+  <meta property="og:type" content={article?'article':'website'} />
+  <meta property="og:url" content={pageUrl} />
+  <meta property="og:title" content={metaTitle} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:image" content={shareImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={metaTitle} />
+  <meta name="twitter:description" content={metaDescription} />
+  <meta name="twitter:image" content={shareImage} />
   <meta name="robots" content="noindex,follow" />
   <link rel="icon" href={url('/favicon/lens.svg')} type="image/svg+xml" />
   <script is:inline>
     (()=>{try{const saved=localStorage.getItem('theme');document.documentElement.dataset.gardenTheme=saved==='dark'||(saved!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{document.documentElement.dataset.gardenTheme='light'}})();
   </script>
+  <script is:inline>
+    try { if (localStorage.getItem('luvich-ambient-motion') === 'paused') document.documentElement.dataset.gardenMotion = 'paused'; } catch {}
+  </script>
 </head>
 <body class="garden">
+  <div class="g-atmosphere" aria-hidden="true">
+    <div class="g-ambient-field g-ambient-field-a"></div>
+    <div class="g-ambient-field g-ambient-field-b"></div>
+    <div class="g-ambient-veil"></div>
+    <div class="g-ambient-motes">
+      {motes.map(m => <i class="g-ambient-mote" style={`--mx:${m.x}%;--my:${m.y}%;--md:${m.delay}s;--mt:${m.duration}s;--ms:${m.size}px`}></i>)}
+    </div>
+  </div>
   <a class="g-skip" href="#garden-main">{c.skip}</a>
   <header class="g-header"><div class="g-wrap g-nav">
-    <a class="g-logo" href={url(gardenRoutes[locale])}>luvich<span>.</span></a>
+    <a class="g-logo" href={url(gardenRoutes[locale])}>luvich</a>
     <nav class="g-links" aria-label={locale==='vi'?'Điều hướng chính':'Main navigation'}>
-      <a href={url('/topics/toan-hoc/')} hreflang="vi">{c.math} <span aria-hidden="true">↗</span></a>
-      <a href={url('/topics/van-hoc/')} hreflang="vi">{c.lit} ↗</a>
-      <a href={url('/archive/')} hreflang="vi">{c.archive}</a><a href={url('/about/')} hreflang="vi">{c.about}</a>
+      <a href={url(gardenPath(locale,'mathematics'))} hreflang={locale}>{c.math} <span aria-hidden="true">↗</span></a>
+      <a href={url(gardenPath(locale,'literature'))} hreflang={locale}>{c.lit} ↗</a>
+      <a href={url(gardenPath(locale,'series'))}>Series</a><a href={url(gardenPath(locale,'archive'))} hreflang={locale}>{c.archive}</a><a href={url('/about/')} hreflang="vi">{c.about}</a>
+      {import.meta.env.DEV && <a class="g-dev-link" href={url('/dev/')}>Dev ↗</a>}
     </nav>
     <div class="g-controls" aria-label={c.language}>
-      {locales.map(l=><a class="g-lang" href={url(gardenRoutes[l])} hreflang={l} lang={l} aria-current={l===locale?'page':undefined}>{l.toUpperCase()}</a>)}
+      <a class="g-global-search" href={url(gardenPath(locale,'search'))} aria-label={locale==='vi'?'Tìm kiếm':'Search'} title={locale==='vi'?'Tìm kiếm':'Search'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></a>
+      {locales.map(l=><a class="g-lang" href={url(gardenPath(l,languageSections?.[l] ?? section))} hreflang={l} lang={l} aria-current={l===locale?'page':undefined}>{l.toUpperCase()}</a>)}
       <button type="button" class="g-theme" id="garden-theme" aria-label={c.theme} aria-pressed="false">◐</button>
     </div>
+    <details class="g-mobile-menu">
+      <summary aria-label={locale==='vi'?'Menu điều hướng':'Navigation menu'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <nav aria-label={locale==='vi'?'Điều hướng di động':'Mobile navigation'}>
+        <a href={url(gardenPath(locale,'mathematics'))} hreflang={locale}>{c.math} ↗</a>
+        <a href={url(gardenPath(locale,'literature'))} hreflang={locale}>{c.lit} ↗</a>
+        <a href={url(gardenPath(locale,'series'))}>Series</a><a href={url(gardenPath(locale,'archive'))} hreflang={locale}>{c.archive} ↗</a>
+        <a href={url('/about/')} hreflang="vi">{c.about} ↗</a>
+        {import.meta.env.DEV && <a class="g-dev-link" href={url('/dev/')}>Developer Hub ↗</a>}
+      </nav>
+    </details>
   </div></header>
-  <main id="garden-main" class="g-wrap"><slot /></main>
-  <footer class="g-footer"><div class="g-wrap">Luvich · {c.footer} · <a href={url('/')}>{c.legacy} ↗</a></div></footer>
+  <main id="garden-main" class="g-wrap" tabindex="-1"><slot /></main>
+  <footer class="g-footer"><div class="g-wrap g-footer-inner"><div>luvich · {c.footer} · {c.preview} · <a href={url('/')}>{c.legacy} ↗</a></div>
+    <button type="button" id="garden-ambient-toggle" class="g-ambient-toggle" data-pause={motionCopy.pause} data-play={motionCopy.play} data-reduced={motionCopy.reduced} aria-pressed="false" hidden>
+      <span aria-hidden="true">✳</span><span data-motion-label>{motionCopy.pause}</span>
+    </button>
+  </div></footer>
   <script>
+    const menu = document.querySelector<HTMLDetailsElement>('.g-mobile-menu');
+    menu?.addEventListener('keydown', event => {
+      if(event.key==='Escape' && menu.open){menu.open=false;menu.querySelector('summary')?.focus();}
+    });
+    document.addEventListener('pointerdown', event=>{
+      if(menu?.open && event.target instanceof Node && !menu.contains(event.target))menu.open=false;
+    });
+    matchMedia('(max-width: 1000px)').addEventListener('change', event=>{if(!event.matches && menu)menu.open=false;});
     const button = document.getElementById('garden-theme');
     const root = document.documentElement;
     const sync = () => { const dark=root.dataset.gardenTheme==='dark'; button?.setAttribute('aria-pressed',String(dark)); if(button) button.textContent=dark?'☀':'☾'; };
     sync();
+    const ambient = document.querySelector<HTMLButtonElement>('#garden-ambient-toggle');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const syncAmbient = () => {
+      if (!ambient) return;
+      const reduced = preference.matches;
+      const paused = root.dataset.gardenMotion === 'paused';
+      ambient.disabled = reduced;
+      ambient.setAttribute('aria-pressed', String(reduced || paused));
+      const label = ambient.querySelector('[data-motion-label]');
+      if (label) label.textContent = reduced ? (ambient.dataset.reduced || '') : paused ? (ambient.dataset.play || '') : (ambient.dataset.pause || '');
+      ambient.hidden = false;
+    };
+    const syncVisibility = () => { root.dataset.gardenHidden = document.hidden ? 'true' : 'false'; };
+    ambient?.addEventListener('click', () => {
+      const next = root.dataset.gardenMotion === 'paused' ? 'playing' : 'paused';
+      root.dataset.gardenMotion = next;
+      try { localStorage.setItem('luvich-ambient-motion', next); } catch {}
+      syncAmbient();
+    });
+    preference.addEventListener('change', syncAmbient);
+    document.addEventListener('visibilitychange', syncVisibility);
+    syncVisibility();
+    syncAmbient();
     button?.addEventListener('click',()=>{const next=root.dataset.gardenTheme==='dark'?'light':'dark';root.dataset.gardenTheme=next;try{localStorage.setItem('theme',next)}catch{}sync();});
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{try{if(!['light','dark'].includes(localStorage.getItem('theme')||'')){root.dataset.gardenTheme=e.matches?'dark':'light';sync();}}catch{}});
   </script>
 </body></html>
+<style>
+.g-global-search{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--g-line);border-radius:50%;color:var(--g-ink)}
+.g-global-search:hover{background:var(--g-panel);border-color:var(--g-leaf)}
+@media(max-width:360px){.g-global-search{width:32px;height:38px}}
+</style>

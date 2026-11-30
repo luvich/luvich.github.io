@@ -1,0 +1,21 @@
+---
+import LightsOutLab from './LightsOutLab.astro';
+import type { GardenLocale } from '../../i18n/garden';
+import { gardenPath, series } from '../../utils/garden-catalog';
+import { url } from '../../utils/url-utils';
+interface Props { locale: GardenLocale; count: number }
+const {locale,count}=Astro.props;
+const vi=locale==='vi';
+const journey=series.find(s=>s.id==='curiosities')!;
+---
+<div class="pw-world">
+  <header class="pw-hero">
+    <img src={url('/garden/art/playground.webp')} alt="" width="768" height="512" fetchpriority="high"/>
+    <div class="pw-copy"><span class="pw-kicker">04 / THE PLAYGROUND</span><h1>{vi?'Bên lề':'Playground'}<br/><em>{vi?'Chơi để khám phá.':'Play to discover.'}</em></h1><p>{vi?'Một khoảng trời dành cho những ý tưởng không chịu đứng yên. Thử, sai, làm lại và tìm thấy điều bất ngờ.':'A space for restless ideas. Try, fail, try again and discover something unexpected.'}</p><a class="pw-cta" href="#pw-games">{vi?'Chơi ngay':'Play now'} ↓</a></div>
+  </header>
+  <section class="g-section pw-section" id="pw-games" aria-labelledby="pw-games-title">
+    <span class="g-section-index">01 / {vi?'TRÒ CHƠI LOGIC':'LOGIC GAMES'}</span><h2 id="pw-games-title">{vi?'Một chút thử thách':'A little challenge'}</h2>
+    <LightsOutLab locale={locale} />
+  </section>
+  <section class="g-section pw-section"><span class="g-section-index">02 / {vi?'HÀNH TRÌNH':'JOURNEY'}</span><h2>{vi?'Tò mò không giới hạn':'Curiosity without limits'}</h2><a class="pw-journey" href={url(gardenPath(locale,`series/${journey.id}`))}><div><span class="g-eyebrow">{count?`${count} ${vi?'bài viết':'articles'}`:vi?'Đang chuẩn bị':'In preparation'}</span><h3>{journey[locale]}</h3><p>{vi?journey.viDesc:journey.enDesc}</p></div><span>{vi?'Mở hành trình':'Open the journey'} ↗</span></a></section>
+</div>

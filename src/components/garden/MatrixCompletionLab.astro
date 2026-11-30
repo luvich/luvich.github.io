@@ -1,0 +1,37 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const {locale}=Astro.props;
+const vi=locale==='vi';
+---
+<div class="rw-lab" data-rw-lab data-locale={locale}>
+      <div class="rw-lab-copy"><span class="rw-kicker">RESEARCH STUDY / 001</span><h3>{vi?'Một ô chưa biết':'One missing entry'}</h3><p>{vi?'Ba phần tử đã được quan sát: 1, 2 và 3. Thay đổi x để tạo ra nhiều ma trận cùng phù hợp với dữ liệu. Nếu biết ma trận có hạng 1 thì sao?':'Three entries are observed: 1, 2 and 3. Vary x to produce matrices consistent with the same observations. What if the matrix is known to have rank one?'}</p>
+        <fieldset disabled data-rw-controls><legend class="rw-sr">{vi?'Điều chỉnh phần tử chưa biết':'Adjust the missing entry'}</legend><label for="rw-entry"><span>{vi?'Giá trị giả định x':'Candidate value x'}</span><output for="rw-entry" data-rw-value>4</output></label><input id="rw-entry" type="range" min="-4" max="12" step="1" value="4"/><div class="rw-buttons"><button type="button" data-rw-solve>{vi?'Thử giả thiết hạng 1':'Try rank-one assumption'}</button><button type="button" data-rw-reset>{vi?'Đặt lại':'Reset'}</button></div></fieldset>
+        <p class="rw-result" data-rw-result aria-live="polite">{vi?'Dữ liệu đã quan sát không đổi. Ma trận hiện có hạng 2.':'The observed entries are unchanged. The current matrix has rank two.'}</p>
+      </div>
+      <div class="rw-instrument"><span class="rw-kicker">FIG. 01 / MATRIX COMPLETION</span><div class="rw-matrix" aria-label={vi?'Ma trận 2 nhân 2':'Two by two matrix'}><span>1</span><span>2</span><span>3</span><span class="rw-unknown" data-rw-cell>4</span></div><div class="rw-legend"><span>{vi?'Đã quan sát':'Observed'}</span><span>{vi?'Chưa quan sát (giả định)':'Unobserved (candidate)'}</span></div><div class="rw-metrics"><div><span>det A = x − 6</span><strong data-rw-det>−2</strong></div><div><span>rank A</span><strong data-rw-rank>2</strong></div></div></div>
+      <details class="rw-explain"><summary>{vi?'Vì sao giả thiết hạng 1 cho nghiệm duy nhất?':'Why does rank one give a unique completion?'}</summary><p>{vi?'Định thức của ma trận là x − 6. Hạng bằng 1 khi và chỉ khi định thức bằng 0, vì ma trận có phần tử 1 khác 0. Do đó x = 6 là giá trị duy nhất thỏa mãn giả thiết hạng 1 trong ví dụ này. Không có giả thiết đó, mọi x thực đều phù hợp với ba quan sát. Đây là ví dụ minh họa, không phải một định lý tổng quát về tính nhận dạng.':'The determinant is x − 6. Rank equals one exactly when the determinant vanishes, since the matrix contains the nonzero entry 1. Thus x = 6 is the unique completion under the rank-one assumption in this example. Without that assumption, every real x matches the three observations. This is an illustrative example, not a general identifiability theorem.'}</p></details>
+    </div>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-rw-lab]')) {
+    const slider=root.querySelector<HTMLInputElement>('#rw-entry');
+    const controls=root.querySelector<HTMLFieldSetElement>('[data-rw-controls]');
+    const value=root.querySelector<HTMLOutputElement>('[data-rw-value]');
+    const cell=root.querySelector<HTMLElement>('[data-rw-cell]');
+    const det=root.querySelector<HTMLElement>('[data-rw-det]');
+    const rank=root.querySelector<HTMLElement>('[data-rw-rank]');
+    const result=root.querySelector<HTMLElement>('[data-rw-result]');
+    if (!slider||!controls||!value||!cell||!det||!rank||!result) continue;
+    const vi=root.dataset.locale==='vi';
+    const sync=()=>{
+      const x=slider.valueAsNumber,d=x-6,unique=d===0;
+      value.value=String(x);cell.textContent=String(x);det.textContent=String(d);rank.textContent=unique?'1':'2';
+      root.classList.toggle('rw-rank-one',unique);
+      result.textContent=unique?(vi?'x = 6: nghiệm duy nhất dưới giả thiết hạng 1.':'x = 6: the unique completion under the rank-one assumption.'):(vi?'Dữ liệu đã quan sát không đổi. Ma trận hiện có hạng 2.':'The observed entries are unchanged. The current matrix has rank two.');
+    };
+    slider.addEventListener('input',sync);
+    root.querySelector('[data-rw-solve]')?.addEventListener('click',()=>{slider.value='6';sync();});
+    root.querySelector('[data-rw-reset]')?.addEventListener('click',()=>{slider.value='4';sync();});
+    controls.disabled=false;sync();
+  }
+</script>

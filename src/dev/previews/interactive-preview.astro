@@ -1,0 +1,13 @@
+---
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import EmbedResize from '../../components/garden/EmbedResize.astro';
+import { Content } from '../../components/garden/fixtures/interactive-preview.md';
+import 'katex/dist/katex.css';
+import '@fontsource/lora/400.css';
+import '../../styles/garden-reader.css';
+import '../../styles/luvich-embeds.css';
+---
+<GardenLayout locale="vi" pageTitle="Bản kiểm thử nội dung tương tác">
+  <div class="gr"><header class="gr-hero"><div class="gr-kicker">LUVICH STUDIO / PREVIEW 004</div><h1>Đọc và khám phá</h1><p>Trang kiểm thử kỹ thuật — không phải bài viết đã xuất bản.</p></header><div class="gr-grid gr-no-toc"><article class="gr-article" lang="vi"><div class="gr-prose"><Content /></div></article></div></div>
+  <EmbedResize />
+</GardenLayout>

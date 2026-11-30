@@ -42,3 +42,8 @@ export function getDir(path: string): string {
 export function url(path: string) {
 	return joinUrl("", import.meta.env.BASE_URL, path);
 }
+
+// Preview reader: canonical post URLs remain unchanged during Phase 5.
+export function getGardenPostUrl(slug: string, locale: "vi" | "en"): string {
+	return url(`${locale === "vi" ? "/garden" : "/en"}/read/${slug}/`);
+}

@@ -1,0 +1,35 @@
+<script>
+ // Direct same-origin measurement also covers late scripts, lazy images and missed messages.
+ const observers = new WeakMap<HTMLIFrameElement, ResizeObserver>();
+ function attach(frame:HTMLIFrameElement){
+  observers.get(frame)?.disconnect();
+  try {
+   const content=frame.contentDocument?.querySelector<HTMLElement>('[data-embed-content]');
+   if(!content)return;
+   const resize=()=>{
+    // While a figure is loading, keep its fallback height rather than clipping its controls.
+    if(content.querySelector('[data-figure-lab] [data-body][hidden]')&&!content.querySelector('[data-figure-lab] [data-error]')?.textContent?.trim())return;
+    const height=Math.ceil(content.getBoundingClientRect().height);
+    if(height>=100&&height<=12000&&frame.style.height!==`${height}px`)frame.style.height=`${height}px`;
+   };
+   const observer=new ResizeObserver(resize);observer.observe(content);observers.set(frame,observer);resize();
+  }catch{/* external or not yet loaded */}
+ }
+ const bound=new WeakSet<HTMLIFrameElement>();
+ function scan(){
+  for(const frame of document.querySelectorAll<HTMLIFrameElement>('iframe[data-luvich-embed]')){
+   if(bound.has(frame))continue;
+   const src=new URL(frame.src,location.href);
+   if(src.origin!==location.origin||!src.pathname.startsWith('/lab-embed/'))continue;
+   bound.add(frame);frame.addEventListener('load',()=>attach(frame));attach(frame);
+  }
+ }
+ scan();document.addEventListener('astro:page-load',scan);
+ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+ window.addEventListener('message',event=>{
+  if(event.origin!==location.origin||event.data?.type!=='luvich:lab-height')return;
+  for(const frame of document.querySelectorAll<HTMLIFrameElement>('iframe[data-luvich-embed]')){
+   if(frame.contentWindow===event.source){if(!observers.has(frame))attach(frame);break;}
+  }
+ });
+</script>

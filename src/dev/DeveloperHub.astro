@@ -1,0 +1,91 @@
+---
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import { url } from '../utils/url-utils';
+const readerSlug='maths/tensor/tensors-geo-app/tensors-geo-app-multialg-2-2';
+const literarySlug='literatures/dich/le-peril-bleu/le-peril-bleu-preliminaire';
+const worlds=[
+  ['Trang chủ','', 'Giao diện, lăng kính và nền động'],
+  ['Toán học','mathematics/','Tensor Studio và định thức'],
+  ['Văn học','literature/','Phòng đọc song ngữ'],
+  ['Nghiên cứu','research/','Khôi phục dữ liệu'],
+  ['Bên lề','playground/','Lights Out'],
+  ['Series','series/','Năm hành trình'],
+  ['Kho lưu trữ','archive/','Bài viết cũ'],
+];
+const previews=[
+  {name:'Interactive Figures',path:'interactive-preview/#10-hình-ảnh-tương-tác',phase:'6.4',desc:'Mục 10: chọn chú thích, phóng to và so sánh trước/sau.'},
+  {name:'3D Geometry Engine',path:'interactive-preview/#9-hình-học-3d',phase:'6.3',desc:'Mục 9: xoay không gian, đổi pháp tuyến, chiếu trực giao và đặt lại.'},
+  {name:'Interactive Charts',path:'interactive-preview/',phase:'6.2',desc:'Cuộn đến mục 8: biểu đồ đường, cột và phân tán; chọn điểm, xem bảng dữ liệu.'},
+  {name:'Mathematical Reading',path:'math-preview/',phase:'5.2',desc:'Định lý, chứng minh, công thức và tham chiếu.'},
+  {name:'Literary Reading',path:'literature-preview/',phase:'5.3',desc:'Nguyên tác, bản dịch, chế độ đối chiếu và chú giải.'},
+  {name:'Interactive Storytelling',path:'interactive-preview/',phase:'5.4',desc:'Mười loại thí nghiệm, gồm biểu đồ và mô hình có tham số tùy chỉnh.'},
+  {name:'Configurable Math Labs',path:'interactive-preview/',phase:'6.1',desc:'Ma trận 2×2, hàm bậc hai, cấu hình ban đầu và đặt lại.'},
+  {name:'Reading Navigation',path:`read/${readerSlug}/`,phase:'5.5',desc:'Đọc dở, tiếp tục đọc và liên kết bài liên quan.'},
+  {name:'Literary Article',path:`read/${literarySlug}/`,phase:'5.6',desc:'Kiểm tra nội dung dài, đối chiếu, cỡ chữ và chế độ tối.'},
+];
+const checks=[
+ ['studio','Phase 7.1: thử soạn thảo, xem trước LaTeX/component, tải lại bản nháp và xuất Markdown.'],
+ ['library','Phase 6.5: tìm component, đổi tham số, xem trước, sao chép; kiểm tra hình so sánh không bị cắt.'],
+ ['figures','Phase 6.4: chọn chú thích, thử phóng to, so sánh trước/sau và đặt lại.'],
+ ['geometry','Phase 6.3: xoay không gian, thử XY/XZ/YZ, pháp tuyến 0 và đặt lại hai mô hình.'],
+ ['charts','Phase 6.2: chọn điểm bằng chuột/bàn phím, xem bảng dữ liệu và thử ba loại biểu đồ.'],
+ ['math','Khối toán học: mở chứng minh và lời giải, kiểm tra công thức.'],
+ ['literature','Chuyển nguyên tác / bản dịch / song ngữ, mở chú giải.'],
+ ['embed','Thử cả bốn loại thí nghiệm; hai mô hình định thức không ảnh hưởng lẫn nhau.'],
+ ['config-labs','Phase 6.1: cuộn đến mục 6–7; thử hạng 0/1/2, phản xạ, hàm suy biến và đặt lại từng mô hình.'],
+ ['resume','Cuộn bài đến 40–50%, rời trang, mở lại và nhấn Tiếp tục đọc.'],
+ ['related','Kiểm tra các bài liên quan ở cuối bài.'],
+ ['focus','Bật/tắt Đọc tập trung, thay cỡ chữ, tải lại để kiểm tra ghi nhớ.'],
+ ['mobile','Kiểm tra menu, mục lục, công thức dài và cảm ứng trên iPhone.'],
+ ['dark','Thử chế độ sáng/tối, độ tương phản và bàn phím.'],
+ ['build','Chạy pnpm check && pnpm build; kiểm tra dist không có dev/index.html.'],
+];
+---
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Developer Hub — Luvich</title>
+  <link rel="icon" href={url('/favicon/lens.svg')} />
+  <script is:inline>try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch{}</script>
+</head>
+<body>
+  <header class="bar"><a class="brand" href={url('/garden/')}>luvich</a><span class="dev-label">DEVELOPMENT / LOCAL</span><a class="pill" href={url('/garden/')}>Trang chủ ↗</a></header>
+  <main>
+    <section class="hero"><div><span class="eyebrow">CONTROL CENTER / 007.5.2C</span><h1>Developer Hub</h1><p>Tất cả lối vào để phát triển, xem trước và kiểm thử Luvich. Không phải một phần của website xuất bản.</p></div><div class="hero-note"><span>CHẾ ĐỘ</span><strong>Local development</strong><span>Phase 7.5.2C · Component Gallery</span></div></section>
+    <section aria-labelledby="worlds"><h2 id="worlds">01 / Website</h2><p class="muted">Mở các trang chính ở đúng ngôn ngữ.</p><div class="world-grid">{worlds.map(([name,path,desc])=><div class="tile"><h3>{name}</h3><p>{desc}</p><div class="actions"><a href={url(`/garden/${path}`)}>VI ↗</a><a href={url(`/en/${path}`)}>EN ↗</a></div></div>)}</div></section>
+    <section aria-labelledby="library"><h2 id="library">Component Gallery</h2><p class="muted">Khám phá 27 component, xem trước thực tế, tùy chỉnh và sao chép Markdown cho VS Code.</p><div class="actions"><a href={url("/dev/components/")}>Mở thư viện component ↗</a></div></section>
+    <section aria-labelledby="previews"><h2 id="previews">02 / Kiểm thử chức năng</h2><p class="muted">Mỗi liên kết mở đúng trang cần kiểm tra.</p><div class="preview-grid">{previews.map(item=><a class="preview" href={url(`/garden/${item.path}`)}><span class="eyebrow">PHASE {item.phase}</span><h3>{item.name} <span aria-hidden="true">↗</span></h3><p>{item.desc}</p></a>)}</div></section>
+    <section aria-labelledby="qa"><div class="section-head"><h2 id="qa">03 / Checklist</h2><span id="qa-count" role="status">0 / {checks.length}</span></div><p class="muted">Chỉ đánh dấu sau khi đã thử thực tế. Lưu riêng trong trình duyệt này.</p><progress id="qa-progress" value="0" max={checks.length} aria-label="Tiến độ kiểm thử"></progress><div class="checklist">{checks.map(([id,label])=><label><input type="checkbox" data-test={id}/><span>{label}</span></label>)}</div><div class="section-head"><button type="button" id="qa-reset">Đặt lại checklist</button><span id="qa-storage" class="muted" role="status"></span></div></section>
+    <section aria-labelledby="studio"><h2 id="studio">04 / Luvich Studio</h2><div class="pending"><strong>Trình soạn thảo, Media & bản nháp</strong><p>Markdown, LaTeX, kho ảnh riêng, nhiều bản nháp và bản dịch VI/EN. Chưa xuất bản trực tiếp.</p><div class="actions"><a href={url("/dev/studio/")}>Mở Luvich Studio ↗</a></div></div></section>
+    <section aria-labelledby="terminal"><h2 id="terminal">05 / Lệnh kiểm tra</h2><pre><code>pnpm check && pnpm build
+ test ! -e dist/dev/index.html && echo "Developer Hub excluded"</code></pre></section>
+  </main>
+  <footer>luvich · Developer Hub · Chỉ đăng ký route trong Astro dev.</footer>
+</body>
+</html>
+<script>
+ const items=[...document.querySelectorAll<HTMLInputElement>('input[data-test]')];
+ const count=document.querySelector<HTMLElement>('#qa-count')!;
+ const meter=document.querySelector<HTMLProgressElement>('#qa-progress')!;
+ const status=document.querySelector<HTMLElement>('#qa-storage')!;
+ const key='luvich:dev-checklist:5.6';
+ function update(save=false){
+   const done=items.filter(i=>i.checked).map(i=>i.dataset.test);
+   count.textContent=`${done.length} / ${items.length}`;meter.value=done.length;
+   if(save){try{localStorage.setItem(key,JSON.stringify(done));status.textContent='Đã lưu trên trình duyệt';}catch{status.textContent='Không lưu được; vẫn có thể kiểm thử.';}}
+ }
+ try{const saved:unknown=JSON.parse(localStorage.getItem(key)??'[]');if(Array.isArray(saved))items.forEach(i=>{i.checked=saved.includes(i.dataset.test);});}catch{status.textContent='Không đọc được trạng thái đã lưu.';}
+ items.forEach(i=>i.addEventListener('change',()=>update(true)));
+ document.querySelector('#qa-reset')?.addEventListener('click',()=>{items.forEach(i=>{i.checked=false;});update(true);});
+ update();
+</script>
+<style is:global>
+ :root{color-scheme:light;--bg:#f4f1e8;--card:#fffdf6;--ink:#203b30;--muted:#52665b;--line:#ced8ca;--accent:#3c7754}
+ :root[data-theme=dark]{color-scheme:dark;--bg:#10231e;--card:#1b322a;--ink:#f0f0e6;--muted:#b8ccbe;--line:#456052;--accent:#b0d7b6}
+ *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 'Be Vietnam Pro',system-ui,sans-serif}a{color:inherit}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}main,.bar,footer{width:min(1100px,calc(100% - 32px));margin:auto}.bar{display:flex;align-items:center;gap:12px;padding:18px 0;flex-wrap:wrap}.brand{font-size:30px;font-weight:700;letter-spacing:-.06em;text-decoration:none}.dev-label,.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:600}.dev-label{color:var(--muted);margin-right:auto}.pill,.actions a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.hero{display:grid;grid-template-columns:2fr 1fr;align-items:end;gap:20px;padding:clamp(22px,5vw,55px);border-radius:24px;background:radial-gradient(ellipse at 80% 0%,#376653,transparent 70%),#152d25;color:#f3f1e6}.hero h1{font-size:clamp(32px,5vw,64px);letter-spacing:-.055em;line-height:1.13;margin:12px 0}.hero p{max-width:56ch;color:#d0e1d1;margin:0}.hero-note{display:flex;flex-direction:column;gap:8px;border-top:1px solid #749886;padding-top:14px}.hero-note span{font-size:12px;color:#c5d9ca}.hero-note strong{font-size:18px}.hero .eyebrow{color:#c5e4c7}section{margin:32px 0}h2{font-size:clamp(20px,3vw,27px);letter-spacing:-.035em;margin:0 0 6px}h3{font-size:17px;line-height:1.45;margin:0 0 6px;overflow-wrap:anywhere}p{margin:0}.muted,.tile p,.preview p{color:var(--muted);font-size:13px}.world-grid,.preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.tile,.preview,.pending{min-width:0;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px}.tile{display:flex;flex-direction:column}.actions{display:flex;gap:8px;margin-top:auto;padding-top:14px}.preview{display:block;text-decoration:none;transition:border-color .2s}.preview:hover,.pill:hover,.actions a:hover{border-color:var(--accent)}.preview .eyebrow{display:block;color:var(--accent);margin-bottom:12px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.section-head span{font-size:13px}progress{display:block;width:100%;height:9px;margin:15px 0;accent-color:var(--accent)}.checklist{border-top:1px solid var(--line);margin-bottom:16px}.checklist label{display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}.checklist input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--accent)}.pending p{margin-top:8px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#152d25;color:#f3f1e6;padding:16px;border-radius:12px;font-size:13px}footer{padding:20px 0 40px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}@media(max-width:760px){.hero{grid-template-columns:1fr}.world-grid,.preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.world-grid,.preview-grid{grid-template-columns:1fr}.bar{gap:8px}.dev-label{font-size:9px}.hero{padding:20px}.brand{font-size:26px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>

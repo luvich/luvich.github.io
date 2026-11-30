@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {mkdtemp,rm,readdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import media from '../src/dev/studio-media.cjs';
+import {blankDraft,restoreDraft,exportDraft} from '../src/lib/luvich-studio.ts';
+import {imageMarkdown,pointString} from '../src/lib/luvich-studio-media.ts';
+import {labSnippet} from '../src/lib/luvich-component-library.ts';
+import {renderStudio} from '../src/dev/studio-preview.mjs';
+const dir=await mkdtemp(join(tmpdir(),'luvich-media-test-'));
+const server=createServer((req,res)=>handler(req,res,()=>{res.statusCode=404;res.end();}));
+const handler=media.createMediaMiddleware(dir);
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a6l8AAAAASUVORK5CYII=','base64');
+try{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+ const origin=`http://127.0.0.1:${server.address().port}`,endpoint=origin+'/dev/studio-media/';
+ const post=(body=png,headers={})=>fetch(endpoint,{method:'POST',headers:{Origin:origin,'Content-Type':'image/png',...headers},body});
+ assert.equal((await post(png,{Origin:'https://other.example'})).status,403);
+ assert.equal((await post(Buffer.from('<svg onload="alert(1)"></svg>'))).status,415);
+ assert.equal((await post(png,{'Content-Type':'image/jpeg'})).status,415);
+ assert.equal((await post(Buffer.alloc(8*1024*1024+1))).status,413);
+ const r=await post();assert.equal(r.status,201);const data=await r.json();assert.match(data.src,/^\/images\/luvich-media\/[a-f0-9]{64}\.png$/);
+ assert.deepEqual(await (await post()).json(),data);assert.equal((await readdir(dir)).length,1);
+ assert.equal((await (await fetch(endpoint)).json()).images.length,1);
+ const read=await fetch(origin+data.src);assert.equal(read.headers.get('content-type'),'image/png');assert.equal(read.headers.get('x-content-type-options'),'nosniff');assert.deepEqual(Buffer.from(await read.arrayBuffer()),png);
+ assert.equal((await fetch(origin+data.src,{method:'HEAD'})).status,200);
+ assert.equal((await fetch(origin+data.src,{headers:{'Sec-Fetch-Site':'cross-site'}})).status,403);
+ assert.equal((await fetch(origin+'/images/luvich-media/not-an-id.png')).status,404);
+ assert.equal((await fetch(origin+data.src,{method:'DELETE'})).status,405);
+ const d=blankDraft(),{image,...old}=d;assert.deepEqual(restoreDraft(JSON.stringify(old)),d);
+ const draft={...d,title:'Test',slug:'test',image:data.src};assert.match(exportDraft(draft).markdown,/image: "\/images\/luvich-media\//);assert.throws(()=>exportDraft({...draft,image:'/../../private'}));
+ const md=imageMarkdown(data.src,'Alt [x]','<script> & text');const html=await renderStudio(md,'vi');assert.match(html,/src="\/images\/luvich-media\//);assert.doesNotMatch(html,/<script>/);
+ const snippet=labSnippet('figure','vi',{src:data.src,alt:'Test image',hotspots:pointString([{x:50,y:20,label:'A',note:'A point'}])});assert.match(await renderStudio(snippet.snippet,'vi'),/data-luvich-embed/);
+ assert.throws(()=>pointString([{x:0,y:0,label:'A: B',note:'X'}]));
+ console.log('Media upload, deduplication, request validation, private image serving, draft migration, Markdown and figure preview PASS');
+}finally{if(server.listening)await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}

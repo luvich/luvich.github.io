@@ -1,0 +1,28 @@
+---
+import MatrixCompletionLab from './MatrixCompletionLab.astro';
+import type { GardenLocale } from '../../i18n/garden';
+import { gardenPath, series } from '../../utils/garden-catalog';
+import { url } from '../../utils/url-utils';
+interface Props { locale: GardenLocale; count: number }
+const {locale,count}=Astro.props;
+const vi=locale==='vi';
+const journey=series.find(s=>s.id==='research-diary')!;
+---
+<div class="rw-world">
+  <header class="rw-hero">
+    <img src={url('/garden/art/research.webp')} alt="" width="768" height="512" fetchpriority="high" />
+    <div class="rw-hero-copy"><span class="rw-kicker">03 / RESEARCH STUDIO</span><h1>{vi?'Nghiên cứu':'Research'}<br/><em>{vi?'Đi tìm cấu trúc ẩn.':'Finding hidden structure.'}</em></h1><p>{vi?'Từ dữ liệu nhiều chiều đến những câu hỏi về cấu trúc, tính duy nhất và khả năng khôi phục.':'From multiway data to questions of structure, uniqueness and recovery.'}</p><div class="rw-actions"><a href="#rw-directions">{vi?'Hướng nghiên cứu':'Research themes'} ↘</a><a href="#rw-lab">{vi?'Thử một bài toán':'Explore a problem'} ↘</a></div></div>
+  </header>
+  <section id="rw-directions" class="g-section rw-section" aria-labelledby="rw-directions-title"><span class="g-section-index">01 / {vi?'CÂU HỎI':'QUESTIONS'}</span><h2 id="rw-directions-title">{vi?'Những câu hỏi dẫn đường':'Questions that guide us'}</h2>
+    <div class="rw-themes">
+      <article><span>01 / TENSOR</span><h3>{vi?'Phân rã tensor':'Tensor decompositions'}</h3><p>{vi?'Làm thế nào để biểu diễn dữ liệu nhiều chiều bằng những thành phần có cấu trúc đơn giản hơn?':'How can multiway data be represented by simpler structured components?'}</p></article>
+      <article><span>02 / GEOMETRY</span><h3>{vi?'Tính nhận dạng':'Identifiability'}</h3><p>{vi?'Khi nào dữ liệu quan sát đủ để xác định mô hình sinh ra nó, tới các đối xứng cho phép?':'When do observations determine the underlying model, up to its allowed symmetries?'}</p></article>
+      <article><span>03 / DATA FUSION</span><h3>{vi?'Mô hình ghép nối':'Coupled models'}</h3><p>{vi?'Nhiều nguồn dữ liệu có thể bổ sung thông tin cho nhau như thế nào?':'How can multiple sources of data complement one another?'}</p></article>
+    </div>
+  </section>
+  <section id="rw-lab" class="g-section rw-section" aria-labelledby="rw-lab-title"><span class="g-section-index">02 / {vi?'THỬ NGHIỆM':'EXPERIMENT'}</span><h2 id="rw-lab-title">{vi?'Dữ liệu có đủ không?':'Are the observations enough?'}</h2>
+    <MatrixCompletionLab locale={locale} />
+  </section>
+  <section class="g-section rw-section" aria-labelledby="rw-diary-title"><span class="g-section-index">03 / {vi?'NHẬT KÝ':'DIARY'}</span><h2 id="rw-diary-title">{vi?'Từ câu hỏi đến khám phá':'From questions to discoveries'}</h2><a class="rw-diary" href={url(gardenPath(locale,`series/${journey.id}`))}><div><span class="g-eyebrow">{count?`${count} ${vi?'bài viết':'articles'}`:vi?'Đang chuẩn bị':'In preparation'}</span><h3>{journey[locale]}</h3><p>{vi?journey.viDesc:journey.enDesc}</p></div><span class="rw-diary-link">{vi?'Mở hành trình':'Open the journey'} ↗</span></a></section>
+  <section class="g-section rw-section" aria-labelledby="rw-pubs-title"><span class="g-section-index">04 / PUBLICATIONS</span><h2 id="rw-pubs-title">{vi?'Công bố khoa học':'Publications'}</h2><p class="rw-pubs">{vi?'Danh mục công bố sẽ được bổ sung khi thông tin thư mục và liên kết được xác nhận.':'Publications will be added once their bibliographic details and links are verified.'}</p></section>
+</div>

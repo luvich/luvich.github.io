@@ -1,0 +1,91 @@
+/* Reading surfaces only: the homepage and world designs stay unchanged. */
+.gr{--gr-size:19px;--gr-surface:#fffdf6;--gr-text:#253b32;--gr-soft:#52665b;--gr-rule:#d7dcd0;--gr-code:#152820;--codeblock-bg:#152820;--codeblock-topbar-bg:#233e34;--primary:var(--g-leaf);min-width:0;padding-bottom:4rem}
+:root[data-garden-theme=dark] .gr{--gr-surface:#132520;--gr-text:#e8efe2;--gr-soft:#b6c9bc;--gr-rule:#3b574b;--gr-code:#0b1b17}
+.gr-crumb{display:flex;gap:.65rem;flex-wrap:wrap;color:var(--g-muted);font-size:.8rem;padding:1.4rem 0}
+.gr-crumb a:hover,.gr-end a:hover{text-decoration:underline;text-underline-offset:4px}
+.gr-hero{max-width:850px;margin:clamp(2rem,5vw,4.5rem) auto 2rem;text-align:left;min-width:0}
+.gr-kicker{font:600 .72rem/1.5 var(--g-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--g-leaf)}
+.gr-hero h1{font:600 clamp(2rem,4.6vw,3.8rem)/1.24 var(--g-display);letter-spacing:-.035em;margin:.8rem 0 1rem;overflow-wrap:anywhere}
+.gr-hero p{max-width:65ch;color:var(--g-muted);font-size:1rem;line-height:1.75}
+.gr-meta{display:flex;gap:.6rem 1.4rem;flex-wrap:wrap;font-size:.8rem;color:var(--g-muted);padding:.8rem 0;border-top:1px solid var(--g-line)}
+.gr-hero .gr-language-note{font-size:.8rem}.gr-cover{max-width:850px;margin:0 auto 2rem;border-radius:16px;overflow:hidden;max-height:380px}.gr-cover img{display:block;width:100%;max-height:380px;object-fit:contain;background:var(--gr-surface)}
+.gr-toolbar{position:sticky;top:0;z-index:5;background:var(--gr-surface);color:var(--gr-text);border:1px solid var(--gr-rule);border-radius:12px;margin:1rem 0 1.4rem;overflow:hidden}.gr-toolbar[hidden]{display:none}.gr-tools{display:flex;align-items:center;gap:.6rem 1rem;padding:.45rem .8rem;flex-wrap:wrap;font-size:.8rem}.gr-tools label{display:flex;align-items:center;gap:.4rem}.gr-tools [data-reader-percent]{margin-left:auto;font-variant-numeric:tabular-nums}.gr button,.gr select{color:var(--gr-text);background:var(--gr-surface);border:1px solid var(--gr-rule);border-radius:999px;padding:.4rem .8rem;min-height:44px;font-size:.82rem}.gr button[aria-pressed=true]{background:var(--g-ink);color:var(--g-paper)}.gr-toolbar progress{display:block;width:100%;height:4px;border:0;appearance:none;background:var(--gr-rule)}.gr-toolbar progress::-webkit-progress-bar{background:var(--gr-rule)}.gr-toolbar progress::-webkit-progress-value{background:var(--g-leaf)}.gr-toolbar progress::-moz-progress-bar{background:var(--g-leaf)}
+.gr-grid{display:grid;grid-template-columns:minmax(0,215px) minmax(0,1fr);gap:1.5rem;align-items:start}.gr-grid.gr-no-toc{display:block}.gr-no-toc .gr-article{max-width:850px;margin:auto}.gr-toc{position:sticky;top:88px;max-height:calc(100vh - 105px);overflow:auto;min-width:0;color:var(--gr-soft);font-size:.82rem}.gr-toc summary{font-weight:700;cursor:pointer;min-height:44px;padding:.65rem 0;color:var(--g-ink)}.gr-toc ol{list-style:none;padding:0;margin:0}.gr-toc a{display:block;padding:.38rem .2rem;border-left:1px solid var(--gr-rule);padding-left:.7rem;overflow-wrap:anywhere}.gr-toc li[data-depth="3"] a,.gr-toc li[data-depth="4"] a{padding-left:1.3rem}.gr-toc a:hover{color:var(--g-leaf);text-decoration:underline}
+.gr-article{min-width:0;background:var(--gr-surface);color:var(--gr-text);border:1px solid var(--gr-rule);border-radius:18px;padding:clamp(1rem,4vw,3rem)}.gr-prose{font:400 var(--gr-size)/1.85 var(--g-display);overflow-wrap:break-word;min-width:0}.gr-prose :is(h1,h2,h3,h4,h5,h6){font-weight:600;line-height:1.35;scroll-margin-top:110px;margin:2em 0 .65em;letter-spacing:-.02em}.gr-prose h2{font-size:1.55em}.gr-prose h3{font-size:1.27em}.gr-prose h4{font-size:1.1em}.gr-prose p{margin:0 0 1.25em}.gr-prose ul,.gr-prose ol{padding-left:1.35em;margin:1em 0}.gr-prose li{margin:.35em 0}.gr-prose a:not(.anchor){color:var(--g-leaf);text-decoration:underline;text-underline-offset:3px}.gr-prose img{max-width:100%;height:auto;border-radius:7px}.gr-prose figure{margin:1.6em 0}.gr-prose figcaption{font:400 .78rem/1.6 var(--g-ui);color:var(--gr-soft)}.gr-prose blockquote{border-left:3px solid var(--g-leaf);margin:1.4em 0;padding:.7em 1em;background:color-mix(in srgb,var(--g-leaf) 7%,var(--gr-surface))}.gr-prose blockquote p:last-child{margin-bottom:0}.gr-prose .bdm-title{font:600 .8rem var(--g-ui);color:var(--g-leaf)}.gr-prose details{border:1px solid var(--gr-rule);border-radius:10px;padding:.5em .8em;margin:1em 0}.gr-prose summary{cursor:pointer;font-weight:600}.gr-prose pre,.gr-prose .katex-display,.gr-prose .expressive-code{max-width:100%;overflow-x:auto}.gr-prose .katex-display{padding:.5rem 0;overflow-y:hidden}.gr-prose .katex{font-size:1.06em}.gr-prose pre{background:var(--gr-code);color:#e8eee4;padding:.8em;border-radius:8px}.gr-prose code{font-family:'JetBrains Mono Variable',monospace;font-size:.84em}.gr-prose table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}.gr-prose th,.gr-prose td{padding:.4em .7em;border:1px solid var(--gr-rule)}.gr-prose .twocol{grid-template-columns:repeat(2,minmax(0,1fr))}.gr-prose .twocol>*{min-width:0}.gr-end{border-top:1px solid var(--gr-rule);margin-top:3rem;padding-top:1.4rem;font:400 .85rem/1.6 var(--g-ui)}.gr-end-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem}.gr-end-actions>a{min-height:44px;display:inline-flex;align-items:center}.gr [hidden]{display:none!important}
+:root[data-reader-focus] .g-atmosphere{visibility:hidden}:root[data-reader-focus] .gr-toc{display:none}:root[data-reader-focus] .gr-grid{display:block}:root[data-reader-focus] .gr-article{max-width:850px;margin:auto}
+@media(max-width:800px){.gr-grid{display:block}.gr-toc{position:static;max-height:none;margin-bottom:1rem;border:1px solid var(--gr-rule);border-radius:10px;padding:0 .7rem}.gr-hero{margin-top:1.8rem}.gr-article{padding:1.15rem}.gr-prose .twocol{grid-template-columns:1fr}.gr-tools{gap:.5rem}.gr-tools [data-reader-percent]{margin-left:auto}.gr-prose{line-height:1.8}}
+@media(max-width:380px){.gr-tools [data-reader-percent]{display:none}.gr-tools{padding:.4rem}.gr-tools button,.gr-tools select{padding:.4rem .55rem}.gr-article{padding:.85rem}}
+@media print{.gr-toolbar,.gr-toc,.gr-crumb,.gr-end-actions{display:none!important}.gr-grid{display:block}.gr-article{border:0;background:white;color:black;padding:0}}
+
+.gr{--line-divider:var(--gr-rule);--btn-regular-bg:color-mix(in srgb,var(--g-leaf) 12%,var(--gr-surface));--card-bg:var(--gr-surface)}
+.gr-prose .anchor{font-size:.7em;color:var(--gr-soft);margin-left:.35em;opacity:.65}.gr-prose .anchor:hover{opacity:1}.gr-prose pre:has(>.copy-btn){position:relative;padding-right:3rem}.gr-prose .copy-btn{position:absolute;right:.4rem;top:.4rem;padding:.4rem;min-height:32px;color:#d8e6dc;background:#233e34;border-radius:6px}.gr-prose .copy-btn svg{width:18px;height:18px;fill:currentColor;display:block}.gr-prose .copy-btn .success-icon,.gr-prose .copy-btn.success .copy-icon{display:none}.gr-prose .copy-btn.success .success-icon{display:block}
+
+/* Phase 5.2: a calmer reading rhythm and clear hierarchy. */
+.gr-prose{font-family:var(--g-display);font-weight:400;line-height:1.85}
+.gr-prose :is(ol,ul){list-style-position:outside}.gr-prose ul{list-style-type:disc}.gr-prose ol{list-style-type:decimal}.gr-prose ul ul{list-style-type:circle}
+.gr-toc a{line-height:1.55;padding-block:.5rem}.gr-toc li[data-depth="2"] a{font-weight:600}.gr-toc li[data-depth="3"] a{font-size:.94em}.gr-toc a[aria-current="location"]{border-left:2px solid var(--g-leaf);background:color-mix(in srgb,var(--g-leaf) 9%,transparent);color:var(--g-ink)}
+.gr-tools select{appearance:none;min-width:65px;padding-inline:.8rem 1.6rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2378897e' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .4rem center}.gr-prose :is(h1,h2,h3,h4,h5,h6) .anchor{opacity:.35}.gr-prose :is(h1,h2,h3,h4,h5,h6):hover .anchor,.gr-prose .anchor:focus-visible{opacity:1}
+
+/* Phase 5.5 — reading navigation and explicit resume. */
+.gr-resume{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;padding:.85rem 1rem;margin:0 0 1rem;background:var(--gr-surface);border:1px solid var(--gr-rule);border-radius:12px;color:var(--gr-text)}
+.gr-resume>div{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}.gr-resume strong{font-variant-numeric:tabular-nums}.gr-resume [data-resume-go]{background:var(--g-ink);color:var(--g-paper)}
+.gr-journey,.gr-related{border-top:1px solid var(--gr-rule);margin-top:2rem;padding-top:1.2rem;font-family:var(--g-ui)}.gr-journey-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.8rem;color:var(--gr-soft)}.gr-neighbors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:.9rem}.gr-neighbors a{display:flex;flex-direction:column;gap:.5rem;min-width:0;padding:1rem;border:1px solid var(--gr-rule);border-radius:12px;color:var(--gr-text);overflow-wrap:anywhere}.gr-neighbors a span{font-size:.75rem;color:var(--gr-soft)}.gr-neighbors a strong{font-family:var(--g-display);font-size:1rem;line-height:1.45}.gr-neighbors a[rel=next]{text-align:right}.gr-neighbors a:hover,.gr-neighbors a:focus-visible{border-color:var(--g-leaf);background:color-mix(in srgb,var(--g-leaf) 7%,var(--gr-surface))}.gr-related h2{font:600 1.35rem/1.4 var(--g-display);margin:0 0 .5rem}.gr-related p{font-size:.8rem;color:var(--gr-soft)}.gr-related ul{list-style:none;margin:0;padding:0}.gr-related li+li{border-top:1px solid var(--gr-rule)}.gr-related a{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem .15rem;font-size:.9rem;color:var(--gr-text);overflow-wrap:anywhere}.gr-related a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.gr-neighbors{grid-template-columns:1fr}.gr-neighbors>span{display:none}.gr-neighbors a[rel=next]{text-align:left}.gr-resume{padding:.75rem}}@media print{.gr-resume,.gr-journey,.gr-related{display:none!important}}
+
+/* Phase 5.6 — Reading polish, without changing article content. */
+:root[data-reader-focus] .g-atmosphere *{animation-play-state:paused!important}
+.gr-prose{overflow-wrap:anywhere}
+.gr-prose :is(.katex,.expressive-code,pre){overflow-wrap:normal}
+.gr-prose .katex-display{overscroll-behavior-inline:contain}
+.gr-toc a:focus-visible,.gr-related a:focus-visible{outline-offset:-2px}
+.gr-tools button,.gr-tools select{min-height:44px}
+.gr-toc summary{min-height:44px}
+.gr-article{scroll-margin-top:var(--gr-anchor-offset,110px)}
+.gr-prose :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:var(--gr-anchor-offset,110px)}
+@media(max-width:800px){.gr-toc a{padding-block:.65rem;min-height:44px}.gr-prose{line-height:1.8}.gr-resume>div{max-width:100%}}
+@media(max-width:380px){.gr-tools [data-reader-percent]{display:inline;margin-left:auto}.gr-tools{gap:.35rem}.gr-tools label{gap:.25rem}.gr-tools select{min-width:55px;padding-left:.55rem}}
+@media print{.garden .g-header,.garden .g-footer{display:none!important}}
+
+/* Phase 7.5.1 — isolate the article header from global layout rules. */
+.gr > .gr-hero{display:block;position:relative;inset:auto;width:100%;max-width:850px;margin:clamp(1.25rem,3vw,2.75rem) auto clamp(1.25rem,3vw,2.25rem);padding:0;text-align:left}
+.gr > .gr-hero h1{display:block;margin:.6rem 0 .85rem;text-align:left;max-width:100%;font-size:clamp(2rem,4.4vw,3.65rem)}
+.gr > .gr-hero p{display:block;margin:.4rem 0 1.15rem;max-width:65ch;text-align:left}
+.gr > .gr-hero .gr-meta{display:flex;align-items:center;justify-content:flex-start;width:100%;margin:1rem 0 0;padding:.8rem 0 0}
+.gr > .gr-toolbar{display:block;margin:.75rem 0 1.4rem;padding:0;min-height:0}
+.gr .gr-tools{display:flex;align-items:center;justify-content:flex-start;gap:.4rem .75rem;padding:.35rem .7rem;min-height:0}
+.gr .gr-tools label{display:inline-flex;align-items:center;flex:0 0 auto;gap:.4rem;white-space:nowrap;width:auto;margin:0;padding:0}
+.gr .gr-tools label span{white-space:nowrap}
+.gr .gr-tools button,.gr .gr-tools select{flex:0 0 auto;width:auto;min-height:44px;height:auto;margin:0;white-space:nowrap}
+.gr .gr-toolbar progress{display:block;width:100%;height:4px;min-height:0;max-height:4px;margin:0;padding:0;border:0;border-radius:0}
+.gr .gr-toc{top:var(--gr-anchor-offset,88px);max-height:calc(100vh - var(--gr-anchor-offset,88px) - 16px)}
+.gr-prose > :first-child{margin-top:0}
+@media(max-width:800px){.gr > .gr-hero{margin:1.5rem auto}.gr .gr-toc{max-height:none}.gr .gr-tools{gap:.35rem .5rem}}
+@media(max-width:380px){.gr .gr-tools{padding:.3rem .4rem}.gr .gr-tools button,.gr .gr-tools select{padding-inline:.5rem}.gr .gr-tools select{padding-right:1.25rem}.gr .gr-tools [data-reader-percent]{margin-left:auto}}
+
+/* Phase 8.2 — contain wide mathematical content without hiding it. */
+.gr-prose :is(iframe,video,svg){max-width:100%}
+.gr-prose .katex-display>.katex{min-width:max-content;width:100%}
+.gr-prose p:has(> .katex){max-width:100%;overflow-x:auto}
+.gr-prose li>.katex{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle}
+.gr-prose :is(pre,.expressive-code,table,.katex-display){overscroll-behavior-inline:contain}
+@media (max-width:800px){
+  .gr .gr-tools{flex-wrap:wrap}
+  .gr .gr-tools select{font-size:16px}
+  .gr .gr-tools [data-reader-percent]{display:inline;margin-left:auto}
+  .gr-prose .twocol{display:grid;grid-template-columns:minmax(0,1fr)}
+  .gr-prose .katex-display{margin-inline:0}
+  .gr .gr-toc nav{max-height:50vh;overflow:auto;overscroll-behavior:contain}
+}
+@media (max-width:480px){
+  .gr-article{padding:.85rem}
+  .gr .gr-tools{gap:.25rem .4rem;padding:.35rem .45rem}
+  .gr .gr-tools button{padding-inline:.6rem}
+  .gr .gr-tools label{gap:.25rem}
+  .gr .gr-tools select{min-width:55px;padding-inline:.45rem 1.2rem}
+  .gr-prose figure{margin-inline:0}
+  .gr-end-actions{gap:.3rem .75rem}
+}
+
+@media (max-width:800px){
+  .gr-prose :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:var(--gr-anchor-offset,130px)}
+}

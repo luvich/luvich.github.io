@@ -1,0 +1,67 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const { locale } = Astro.props;
+const vi = locale === 'vi';
+---
+<section class="g-lab g-tensor-lab" aria-labelledby="g-lab-title" data-tensor-lab>
+  <div class="tensor-copy">
+    <div class="g-eyebrow">✳ LUVICH LAB / 001</div>
+    <h2 id="g-lab-title">{vi?'Chơi với tensor':'Play with tensors'}</h2>
+    <p>{vi?'Một khối, ba chiều, 27 phần tử. Xoay mô hình để khám phá từng lát cắt của tensor.':'One array, three axes, 27 entries. Rotate the model and explore its slices.'}</p>
+    <div class="tensor-formula" aria-label={vi?'Kích thước 3 nhân 3 nhân 3':'Dimensions 3 by 3 by 3'}>3 × 3 × 3 <span> / 27</span></div>
+    <fieldset class="tensor-controls" disabled>
+      <legend>{vi?'Chọn lát cắt theo trục k':'Select a slice along axis k'}</legend>
+      <div class="tensor-slices" role="group" aria-label={vi?'Lát cắt':'Slices'}>
+        <button type="button" data-slice="-1" aria-pressed="true">{vi?'Tất cả':'All'}</button>
+        <button type="button" data-slice="0" aria-pressed="false">1</button>
+        <button type="button" data-slice="1" aria-pressed="false">2</button>
+        <button type="button" data-slice="2" aria-pressed="false">3</button>
+      </div>
+      <label for="tensor-spread">{vi?'Tách lớp':'Separate layers'} <output for="tensor-spread" data-spread-value>0.25</output></label>
+      <input id="tensor-spread" type="range" min="0" max="1" step="0.05" value="0.25" data-spread />
+      <div class="tensor-actions"><button type="button" data-yaw="-1" aria-label={vi?'Xoay trái':'Rotate left'}>←</button><button type="button" data-yaw="1" aria-label={vi?'Xoay phải':'Rotate right'}>→</button><button type="button" data-reset>{vi?'Đặt lại':'Reset'}</button></div>
+    </fieldset>
+  </div>
+  <div class="tensor-visual">
+    <div class="tensor-top"><span>FIG. 02 / TENSOR STUDY</span><span data-count aria-live="polite">27 / 27</span></div>
+    <div class="tensor-stage">
+      <svg class="tensor-fallback" viewBox="0 0 320 240" role="img" aria-label={vi?'Ba lát cắt của một tensor':'Three slices of a tensor'}>
+        {Array.from({length:3},(_,k)=><g transform={`translate(${60+k*70} ${60+k*25})`} fill={['#5dbda2','#ae95ef','#e6bd79'][k]} stroke="#e2eee3" stroke-width=".7">{Array.from({length:3},(_,i)=>Array.from({length:3},(_,j)=><rect x={i*18} y={j*18} width="16" height="16" rx="2"/>))}</g>)}
+      </svg>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="tensor-bottom"><span>{vi?'Kéo ngang để xoay':'Drag sideways to rotate'}</span><span class="tensor-legend"><i></i>1 <i></i>2 <i></i>3</span></div>
+  </div>
+</section>
+<script>
+  import { drawTensor } from './tensor-renderer';
+  const root=document.querySelector<HTMLElement>('[data-tensor-lab]');
+  const canvas=root?.querySelector('canvas');
+  const ctx=canvas?.getContext('2d');
+  const stage=root?.querySelector<HTMLElement>('.tensor-stage');
+  const controls=root?.querySelector<HTMLFieldSetElement>('fieldset');
+  const spread=root?.querySelector<HTMLInputElement>('[data-spread]');
+  if(root && canvas && ctx && stage && controls && spread){
+    let yaw=.62, selected=-1, separation=.25, drag:number|null=null, lastX=0;
+    const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-slice]'));
+    const count=root.querySelector('[data-count]');
+    const output=root.querySelector('[data-spread-value]');
+    function render(){
+      if(!canvas||!ctx||!stage)return;
+      const {width,height}=stage.getBoundingClientRect(); if(!width||!height)return;
+      const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+      drawTensor(ctx,width,height,yaw,selected,separation);
+    }
+    function sync(){buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.slice)===selected)));if(count)count.textContent=`${selected===-1?27:9} / 27`;if(output)output.textContent=separation.toFixed(2);render();}
+    buttons.forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.slice);sync();}));
+    spread.addEventListener('input',()=>{separation=Number(spread.value);sync();});
+    root.querySelectorAll<HTMLButtonElement>('[data-yaw]').forEach(b=>b.addEventListener('click',()=>{yaw+=Number(b.dataset.yaw)*.32;render();}));
+    root.querySelector('[data-reset]')?.addEventListener('click',()=>{yaw=.62;selected=-1;separation=.25;spread.value='0.25';sync();});
+    stage.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;drag=e.pointerId;lastX=e.clientX;stage.setPointerCapture(e.pointerId);});
+    stage.addEventListener('pointermove',e=>{if(drag!==e.pointerId)return;yaw+=(e.clientX-lastX)*.012;lastX=e.clientX;render();});
+    const end=(e:PointerEvent)=>{if(drag===e.pointerId)drag=null;};
+    stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);stage.addEventListener('lostpointercapture',end);
+    new ResizeObserver(render).observe(stage);controls.disabled=false;root.classList.add('tensor-ready');sync();
+  }
+</script>

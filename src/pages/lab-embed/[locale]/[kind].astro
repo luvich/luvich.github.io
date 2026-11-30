@@ -1,0 +1,69 @@
+---
+import FigureLab from '../../../components/garden/FigureLab.astro';
+import GeometryLab from '../../../components/garden/GeometryLab.astro';
+import ChartLab from '../../../components/garden/ChartLab.astro';
+import ConfigurableLab from '../../../components/garden/ConfigurableLab.astro';
+import TensorLab from '../../../components/garden/TensorLab.astro';
+import DeterminantLab from '../../../components/garden/DeterminantLab.astro';
+import MatrixCompletionLab from '../../../components/garden/MatrixCompletionLab.astro';
+import LightsOutLab from '../../../components/garden/LightsOutLab.astro';
+import type { GardenLocale } from '../../../i18n/garden';
+import { gardenPath } from '../../../utils/garden-catalog';
+import { url } from '../../../utils/url-utils';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/lora/500.css';
+import '../../../styles/garden.css';
+export function getStaticPaths(){
+  return (['vi','en'] as const).flatMap(locale=>['tensor','determinant','matrix-completion','lights-out','linear-transform','quadratic','chart','geometry-3d','figure','image-compare'].map(kind=>({params:{locale,kind}})));
+}
+const locale=Astro.params.locale as GardenLocale;
+const kind=Astro.params.kind;
+const vi=locale==='vi';
+---
+<!doctype html>
+<html lang={locale}>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,follow"/><title>Luvich Lab — {kind}</title><script is:inline>
+  if(window.parent===window)document.documentElement.dataset.labStandalone='true';
+</script></head>
+<body class="garden lab-embed-page">
+  <nav class="lab-standalone-nav" aria-label={vi?'Điều hướng Luvich Lab':'Luvich Lab navigation'}>
+    <a class="lab-standalone-home" href={url(gardenPath(locale))}>luvich</a>
+    <a href={url(gardenPath(locale,'search'))}>{vi?'← Tìm kiếm':'← Search'}</a>
+  </nav>
+  <main data-embed-content>
+    {(kind==='linear-transform'||kind==='quadratic')&&<ConfigurableLab locale={locale} kind={kind}/>}
+    {(kind==='figure'||kind==='image-compare')&&<FigureLab locale={locale} kind={kind}/>}
+    {kind==='geometry-3d'&&<GeometryLab locale={locale}/>}
+    {kind==='chart'&&<ChartLab locale={locale}/>}
+    {kind==='tensor'&&<TensorLab locale={locale}/>}
+    {kind==='determinant'&&<DeterminantLab locale={locale}/>}
+    {kind==='matrix-completion'&&<MatrixCompletionLab locale={locale}/>}
+    {kind==='lights-out'&&<LightsOutLab locale={locale}/>}
+    <noscript><p>{vi?'Cần bật JavaScript để tương tác.':'Enable JavaScript to interact.'}</p></noscript>
+  </main>
+</body>
+</html>
+<style is:global>
+  html,body.garden.lab-embed-page{margin:0;padding:0;background:transparent;background-image:none;min-height:0;}
+  body.lab-embed-page{overflow-wrap:anywhere;}
+  .lab-standalone-nav{display:none;}
+  html[data-lab-standalone] body.lab-embed-page{background:var(--g-paper);min-height:100vh;}
+  html[data-lab-standalone] .lab-standalone-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:1280px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem);color:var(--g-ink);}
+  .lab-standalone-home{font-size:1.4rem;font-weight:700;letter-spacing:-.04em;}
+  html[data-lab-standalone] .lab-embed-page main{max-width:1280px;margin:0 auto;padding:clamp(.75rem,3vw,2rem);}
+
+  astro-dev-toolbar{display:none!important;}
+  .lab-embed-page main{display:flow-root;padding:5px;min-width:0;}
+  .lab-embed-page :is(.g-tensor-lab,.mw-det,.rw-lab,.pw-game){margin:0;box-shadow:none;min-width:0;}
+  .lab-embed-page :is(button,input){max-width:100%;}
+  @media(max-width:360px){.lab-embed-page :is(.g-tensor-lab,.mw-det,.rw-lab,.pw-game){padding:.75rem;gap:.8rem;}.lab-embed-page :is(.tensor-visual,.mw-det-visual,.rw-instrument,.pw-instrument){padding:.6rem;}}
+</style>
+<script>
+ const content=document.querySelector<HTMLElement>('[data-embed-content]');
+ if(content&&window.parent!==window){
+  const report=()=>window.parent.postMessage({type:'luvich:lab-height',height:Math.ceil(content.getBoundingClientRect().height)},location.origin);
+  new ResizeObserver(report).observe(content);
+  document.fonts.ready.then(report);window.addEventListener('load',report);report();
+ }
+</script>

@@ -1,0 +1,67 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const {locale}=Astro.props;
+const vi=locale==='vi';
+---
+<section class="geo-lab" data-geometry-lab data-lang={locale}>
+  <header><span class="geo-kicker">LUVICH LAB / SPATIAL STUDY</span><h2>{vi?'Bóng của một vector':'Shadow of a vector'}</h2><p>{vi?'Xoay không gian, thay đổi vector v và pháp tuyến n của mặt phẳng đi qua gốc. Quan sát hình chiếu trực giao.':'Rotate the scene, change vector v and the normal n of a plane through the origin. Observe the orthogonal projection.'}</p></header>
+  <div class="geo-scene"><svg data-scene viewBox="0 0 360 340" role="img" aria-label={vi?'Vector, mặt phẳng và hình chiếu trong không gian ba chiều':'Vector, plane and projection in three-dimensional space'}></svg><p>{vi?'Kéo hình để xoay hoặc dùng hai thanh góc bên dưới.':'Drag to rotate, or use the two angle sliders below.'}</p></div>
+  <div class="geo-legend"><span><i class="gold"></i>v</span><span><i class="mint"></i>{vi?'Hình chiếu p':'Projection p'}</span><span><i class="purple"></i>{vi?'Pháp tuyến n':'Normal n'}</span><span><i class="dash"></i>v − p</span></div>
+  <fieldset><legend>{vi?'Góc nhìn':'Camera'}</legend><div class="geo-two">{[['yaw',vi?'Phương vị':'Azimuth',-180,180,35],['pitch',vi?'Góc cao':'Elevation',-80,80,28]].map(([key,label,min,max,value])=><label>{label}<output data-value={key}>{value}°</output><input data-camera={key} type="range" min={min} max={max} value={value} step="1" disabled/></label>)}</div></fieldset>
+  <fieldset><legend>{vi?'Vector v':'Vector v'}</legend><div class="geo-three">{['x','y','z'].map(key=><label>{key}<output data-value={key}>—</output><input data-param={key} type="range" min="-2" max="2" step="0.5" value="0" disabled/></label>)}</div></fieldset>
+  <fieldset><legend>{vi?'Pháp tuyến n':'Plane normal n'}</legend><div class="geo-three">{['nx','ny','nz'].map(key=><label>{key}<output data-value={key}>—</output><input data-param={key} type="range" min="-2" max="2" step="0.5" value="0" disabled/></label>)}</div><div class="geo-actions">{['xy','xz','yz'].map(plane=><button data-plane={plane} type="button" disabled>{plane.toUpperCase()}</button>)}<button data-reset type="button" disabled>{vi?'Đặt lại':'Reset'}</button></div></fieldset>
+  <div class="geo-metrics"><div><span>{vi?'Hình chiếu p':'Projection p'}</span><strong data-projection>—</strong></div><div><span>{vi?'Khoảng cách tới mặt phẳng':'Distance to plane'}</span><strong data-distance>—</strong></div><div><span>n · p</span><strong data-orthogonal>—</strong></div></div>
+  <p class="geo-status" data-status role="status"></p><p class="geo-formula">p = v − [(v · n) / (n · n)] n</p>
+</section>
+<script>
+import { geometryParameters, projectOntoPlane, planeBasis, screenPoint, add, scale, norm, dot, type Vec3, type GeometryConfig } from '../../lib/luvich-geometry.ts';
+const ns='http://www.w3.org/2000/svg';
+for(const root of document.querySelectorAll<HTMLElement>('[data-geometry-lab]')){
+  const vi=root.dataset.lang==='vi';
+  const q=<T extends Element>(s:string)=>root.querySelector<T>(s)!;
+  const set=(s:string,v:string)=>{q(s).textContent=v;};
+  let initial:GeometryConfig;
+  try{initial=geometryParameters(Object.fromEntries(new URLSearchParams(location.search)));}catch{set('[data-status]',vi?'Cấu hình hình học không hợp lệ.':'Invalid geometry configuration.');continue;}
+  let state={...initial},yaw=35,pitch=28;
+  const svg=q<SVGSVGElement>('[data-scene]');
+  const params=[...root.querySelectorAll<HTMLInputElement>('[data-param]')];
+  const camera=[...root.querySelectorAll<HTMLInputElement>('[data-camera]')];
+  const fmt=(v:number)=>Math.abs(v)<1e-9?'0':String(Number(v.toFixed(3)));
+  const pt=(v:Vec3)=>{const [x,y]=screenPoint(v,yaw,pitch);return [180+39*x,170+39*y] as const;};
+  const element=(tag:string,attrs:Record<string,string|number>,text?:string)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
+  const line=(a:Vec3,b:Vec3,color:string,width=1,dash='',opacity=1)=>{const [x1,y1]=pt(a),[x2,y2]=pt(b);element('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width,'stroke-dasharray':dash,opacity,'stroke-linecap':'round'});};
+  const origin:Vec3=[0,0,0];
+  function arrow(v:Vec3,color:string,label:string){
+    const [x,y]=pt(v),[ox,oy]=pt(origin);const dx=x-ox,dy=y-oy,l=Math.hypot(dx,dy);
+    if(l>1){line(origin,v,color,2.6);const ux=dx/l,uy=dy/l,h=Math.min(9,l*.5);element('polygon',{points:`${x},${y} ${x-h*ux+h*.45*uy},${y-h*uy-h*.45*ux} ${x-h*ux-h*.45*uy},${y-h*uy+h*.45*ux}`,fill:color});}else{element('circle',{cx:x,cy:y,r:4,stroke:color,fill:'none','stroke-width':2});}
+    element('text',{x:Math.max(12,Math.min(348,x+9)),y:Math.max(13,Math.min(326,y-8)),fill:color,'font-size':13,'font-weight':600},label);
+  }
+  function render(){
+    svg.replaceChildren();
+    const v:Vec3=[state.x,state.y,state.z],n:Vec3=[state.nx,state.ny,state.nz],basis=planeBasis(n),m=projectOntoPlane(v,n);
+    if(basis){const [u,w]=basis;const pos=(i:number,j:number)=>add(scale(u,i),scale(w,j));const r=2.5;
+      element('polygon',{points:[pos(-r,-r),pos(r,-r),pos(r,r),pos(-r,r)].map(a=>pt(a).join(',')).join(' '),fill:'#68cbb8','fill-opacity':.13,stroke:'#6ab8ac','stroke-opacity':.6});
+      for(let i=-2;i<=2;i++){line(pos(i,-r),pos(i,r),'#78b3ad',.7,'',.42);line(pos(-r,i),pos(r,i),'#78b3ad',.7,'',.42);}
+    }
+    for(const [axis,label] of [[[1,0,0],'x'],[[0,1,0],'y'],[[0,0,1],'z']] as [Vec3,string][]){line(scale(axis,-3),scale(axis,3),'#a9bfc9',1,'',.65);const [x,y]=pt(scale(axis,3.2));element('text',{x,y,fill:'#b5cbd0','font-size':11},label);}
+    if(m){line(m.projection,v,'#f4e6cf',1.6,'5 4',.95);arrow(scale(n,1.5/norm(n)),'#c8adff','n');arrow(m.projection,'#80e0c5','p');set('[data-projection]',`(${m.projection.map(fmt).join(', ')})`);set('[data-distance]',fmt(m.distance));set('[data-orthogonal]',fmt(dot(n,m.projection)));set('[data-status]',vi?'p nằm trong mặt phẳng; v − p song song với n.':'p lies in the plane; v − p is parallel to n.');}
+    else{for(const key of ['projection','distance','orthogonal'])set(`[data-${key}]`,'—');set('[data-status]',vi?'Pháp tuyến bằng 0: không xác định mặt phẳng. Hãy chọn pháp tuyến khác 0.':'Zero normal: plane undefined. Choose a nonzero normal.');}
+    arrow(v,'#ffd095','v');
+    for(const input of params){const key=input.dataset.param as keyof GeometryConfig;input.value=String(state[key]);set(`[data-value=${key}]`,fmt(state[key]));}
+    for(const input of camera){const key=input.dataset.camera!;const value=key==='yaw'?yaw:pitch;input.value=String(value);set(`[data-value=${key}]`,`${value}°`);}
+  }
+  for(const input of params){input.disabled=false;input.addEventListener('input',()=>{state[input.dataset.param as keyof GeometryConfig]=Number(input.value);render();});}
+  for(const input of camera){input.disabled=false;input.addEventListener('input',()=>{if(input.dataset.camera==='yaw')yaw=Number(input.value);else pitch=Number(input.value);render();});}
+  for(const button of root.querySelectorAll<HTMLButtonElement>('[data-plane]')){button.disabled=false;button.addEventListener('click',()=>{const p=button.dataset.plane;state.nx=p==='yz'?1:0;state.ny=p==='xz'?1:0;state.nz=p==='xy'?1:0;render();});}
+  const reset=q<HTMLButtonElement>('[data-reset]');reset.disabled=false;reset.addEventListener('click',()=>{state={...initial};yaw=35;pitch=28;render();});
+  let drag:{id:number,x:number,y:number,yaw:number,pitch:number}|null=null;
+  svg.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;yaw=((Math.round(drag.yaw+(e.clientX-drag.x)*.6)+180)%360+360)%360-180;pitch=Math.max(-80,Math.min(80,Math.round(drag.pitch-(e.clientY-drag.y)*.6)));render();});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(event,()=>{drag=null;});
+  render();
+}
+</script>
+<style>
+.geo-lab{box-sizing:border-box;min-width:0;padding:clamp(.8rem,4vw,2rem);color:#f6f2e6;background:radial-gradient(ellipse at 95% 0%,#304d59,#142932 70%);border:1px solid #59737a;border-radius:18px;font:400 .9rem/1.65 'Be Vietnam Pro',sans-serif;overflow-wrap:anywhere}.geo-lab h2{font:500 clamp(1.4rem,4vw,2.1rem)/1.25 Lora,Georgia,serif;margin:.45rem 0;color:inherit}.geo-lab p{margin:.45rem 0 .8rem;color:#c7d9df}.geo-kicker{font-size:.67rem;letter-spacing:.13em;font-weight:600;color:#acd9cd}.geo-scene{border:1px solid #506c74;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#233f48,#101f29 75%);padding:.4rem}.geo-scene svg{display:block;width:100%;max-width:580px;height:auto;margin:auto;touch-action:none;cursor:grab;user-select:none}.geo-scene svg:active{cursor:grabbing}.geo-scene p{text-align:center;font-size:.76rem;margin:.2rem .3rem .6rem}.geo-legend,.geo-actions{display:flex;gap:.6rem 1rem;flex-wrap:wrap;margin:.75rem 0}.geo-legend span{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem}.geo-legend i{width:12px;height:3px;border-radius:2px}.gold{background:#ffd095}.mint{background:#80e0c5}.purple{background:#c8adff}.dash{border-top:2px dashed #f4e6cf}.geo-lab fieldset{padding:0;margin:.85rem 0;border:0;min-width:0}.geo-lab legend{font-weight:600;color:#c7d9df;margin-bottom:.3rem}.geo-two,.geo-three{display:grid;gap:.5rem .8rem;grid-template-columns:repeat(2,minmax(0,1fr))}.geo-three{grid-template-columns:repeat(3,minmax(0,1fr))}.geo-lab label{display:block;min-width:0}.geo-lab output{float:right;color:#ffd095;font-variant-numeric:tabular-nums}.geo-lab input{display:block;width:100%;min-height:44px;accent-color:#80cbb8}.geo-actions button{border:1px solid #8aa7ad;color:inherit;background:transparent;border-radius:99px;min-height:44px;padding:.35rem .9rem;font:inherit;cursor:pointer}.geo-actions button:focus-visible,.geo-lab input:focus-visible{outline:2px solid #ffd095;outline-offset:3px}.geo-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.geo-metrics div{border-top:1px solid #64808a;padding-top:.5rem}.geo-metrics span{display:block;color:#c7d9df;font-size:.78rem}.geo-metrics strong{display:block;color:#ffd095;font-size:1.15rem;font-variant-numeric:tabular-nums}.geo-lab .geo-formula{font-family:monospace;background:#10232d;padding:.6rem;border-radius:8px;margin-bottom:0}.geo-lab .geo-status{min-height:1.5em;margin-top:.8rem}@media(max-width:380px){.geo-three{grid-template-columns:1fr}.geo-two,.geo-metrics{grid-template-columns:1fr}}
+</style>

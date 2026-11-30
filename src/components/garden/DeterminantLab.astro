@@ -1,0 +1,50 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const {locale}=Astro.props;
+const vi=locale==='vi';
+---
+<section class="mw-det" data-det-lab aria-labelledby="mw-det-title" data-positive={vi?'Giữ hướng':'Orientation preserved'} data-negative={vi?'Đảo hướng':'Orientation reversed'} data-zero={vi?'Diện tích bằng 0 — hai cột phụ thuộc tuyến tính':'Zero area — linearly dependent columns'}>
+  <div class="mw-det-copy">
+    <span class="mw-kicker">✳ LUVICH LAB / 002</span>
+    <h2 id="mw-det-title">{vi?'Khi diện tích biến mất':'When area disappears'}</h2>
+    <p>{vi?'Giữ vector u = (1, 0), thay đổi v = (0.5, t). Hình bình hành do hai vector tạo ra có diện tích |t|. Điều gì xảy ra khi t đi qua 0?':'Keep u = (1, 0) fixed and change v = (0.5, t). The parallelogram spanned by the vectors has area |t|. What happens as t crosses zero?'}</p>
+    <div class="mw-det-values"><div><span>det A</span><strong data-det-value>1.00</strong></div><div><span>{vi?'Diện tích':'Area'}</span><strong data-det-area>1.00</strong></div><div><span>rank A</span><strong data-det-rank>2</strong></div></div>
+    <fieldset disabled data-det-controls><legend class="mw-sr">{vi?'Điều khiển định thức':'Determinant controls'}</legend><label for="mw-det-t">t <output for="mw-det-t" data-det-t-value>1.00</output></label><input id="mw-det-t" type="range" min="-1.5" max="1.5" step="0.05" value="1"/><div class="mw-det-buttons"><button type="button" data-det-zero>{vi?'Đưa về 0':'Set to zero'}</button><button type="button" data-det-reset>{vi?'Đặt lại':'Reset'}</button></div></fieldset>
+    <p class="mw-det-status" data-det-status role="status">{vi?'Giữ hướng':'Orientation preserved'}</p>
+  </div>
+  <div class="mw-det-visual"><div class="mw-det-caption">FIG. 03 / {vi?'DIỆN TÍCH CÓ HƯỚNG':'SIGNED AREA'}</div>
+    <svg viewBox="0 0 320 260" role="img" aria-label={vi?'Hình bình hành tạo bởi u và v, có thể thay đổi bằng thanh trượt':'Parallelogram spanned by u and v, adjustable using the slider'}>
+      <defs><linearGradient id="mw-det-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#96e7bc" stop-opacity=".6"/><stop offset="1" stop-color="#42a38c" stop-opacity=".18"/></linearGradient></defs>
+      <g stroke="#a5cbbd" stroke-opacity=".12">{Array.from({length:15},(_,i)=><path d={`M${20+i*20} 10V250`}/>)}{Array.from({length:13},(_,i)=><path d={`M10 ${10+i*20}H310`}/>)}</g>
+      <path d="M10 130H310M100 10V250" stroke="#b4d4c7" stroke-opacity=".48" fill="none"/>
+      <g fill="#c4ded1" font-size="10"><text x="301" y="122">x</text><text x="107" y="19">y</text></g>
+      <polygon data-det-poly points="100,130 172,130 208,58 136,58" fill="url(#mw-det-fill)" stroke="#91e0b7" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M100 130L172 130" stroke="#efc480" stroke-width="3" stroke-linecap="round"/>
+      <path data-det-vector d="M100 130L136 58" stroke="#d3bbff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="100" cy="130" r="3" fill="#fff5db"/><circle cx="172" cy="130" r="4" fill="#efc480"/><circle data-det-end cx="136" cy="58" r="4" fill="#d3bbff"/>
+      <text x="177" y="145" fill="#efc480" font-size="13">u</text><text data-det-label x="143" y="53" fill="#d3bbff" font-size="13">v</text>
+    </svg>
+    <div class="mw-det-caption">A = [ u &nbsp; v ] &nbsp; · &nbsp; det A = t</div>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-det-lab]');
+  const input = root?.querySelector<HTMLInputElement>('#mw-det-t');
+  const controls = root?.querySelector<HTMLFieldSetElement>('[data-det-controls]');
+  if (root && input && controls) {
+    const setText=(selector:string,value:string)=>{const el=root.querySelector(selector);if(el)el.textContent=value;};
+    const sync=()=>{
+      const t=Number(input.value), zero=t===0, y=130-72*t;
+      setText('[data-det-t-value]',t.toFixed(2));setText('[data-det-value]',t.toFixed(2));setText('[data-det-area]',Math.abs(t).toFixed(2));setText('[data-det-rank]',zero?'1':'2');
+      setText('[data-det-status]',(zero?root.dataset.zero:t>0?root.dataset.positive:root.dataset.negative)??'');
+      const polygon=root.querySelector('[data-det-poly]');polygon?.setAttribute('points',`100,130 172,130 208,${y} 136,${y}`);polygon?.setAttribute('stroke',t<0?'#e6b1db':'#91e0b7');
+      root.querySelector('[data-det-vector]')?.setAttribute('d',`M100 130L136 ${y}`);
+      root.querySelector('[data-det-end]')?.setAttribute('cy',String(y));root.querySelector('[data-det-label]')?.setAttribute('y',String(y-5));
+    };
+    input.addEventListener('input',sync);
+    root.querySelector('[data-det-zero]')?.addEventListener('click',()=>{input.value='0';sync();});
+    root.querySelector('[data-det-reset]')?.addEventListener('click',()=>{input.value='1';sync();});
+    controls.disabled=false;sync();
+  }
+</script>

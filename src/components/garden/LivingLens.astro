@@ -1,0 +1,86 @@
+---
+import { url } from '../../utils/url-utils';
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const { locale } = Astro.props;
+const vi = locale === 'vi';
+---
+<figure class="living-lens" data-living-lens>
+  <div class="lens-caption"><span>{vi?'01 / LĂNG KÍNH SỐNG':'01 / LIVING LENS'}</span><span aria-hidden="true">✳</span></div>
+  <div class="lens-stage">
+    <img class="lens-fallback" src={url('/garden-art/lens-sculpture.webp')} alt="" width="800" height="600" decoding="async" fetchpriority="high" />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <figcaption><span class="lens-static">{vi?'Nghiên cứu hình khối · 01':'Sculptural study · 01'}</span><span class="lens-hint">{vi?'Kéo ngang để xoay':'Drag sideways to rotate'}</span><div class="lens-controls"><button type="button" data-turn="-1" aria-label={vi?'Xoay trái':'Rotate left'} hidden>←</button><button type="button" data-turn="1" aria-label={vi?'Xoay phải':'Rotate right'} hidden>→</button><button type="button" data-motion aria-pressed="false" hidden data-pause={vi?'Tạm dừng':'Pause'} data-play={vi?'Tiếp tục':'Play'}>{vi?'Tạm dừng':'Pause'}</button></div></figcaption>
+</figure>
+<script>
+  import { createLensRenderer } from './lens-renderer';
+  const root = document.querySelector<HTMLElement>('[data-living-lens]');
+  const canvas = root?.querySelector('canvas');
+  const coarse=matchMedia('(pointer: coarse)');
+  let renderer = canvas ? createLensRenderer(canvas,coarse.matches) : null;
+  const toggle = root?.querySelector<HTMLButtonElement>('[data-motion]');
+  if (root && canvas && renderer && toggle) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let w=0,h=0,px=0,py=0,tx=0,ty=0,phase=0,raf=0,last=0;
+    let paused=motion.matches,visible=false;
+    let dragYaw=0, dragId:number|null=null, previousX=0;
+    function draw() {
+      if (!w || !h) return;
+      renderer?.draw(.57+py*.36, .28+phase*.19+px*.58+dragYaw, document.documentElement.dataset.gardenTheme==='dark');
+    }
+    function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+    function frame(now:number){raf=0;const dt=last?Math.min((now-last)/1000,.05):0;last=now;phase+=dt*.65;px+=(tx-px)*.065;py+=(ty-py)*.065;draw();if(renderer&&!paused&&visible&&!document.hidden)raf=requestAnimationFrame(frame);}
+    function sync(){stop();draw();if(toggle){toggle.setAttribute('aria-pressed',String(paused));toggle.textContent=(paused?toggle.dataset.play:toggle.dataset.pause)||'';}if(renderer&&!paused&&visible&&!document.hidden)raf=requestAnimationFrame(frame);}
+    function resize(){if(!canvas||!renderer)return;const rect=canvas.getBoundingClientRect();w=rect.width;h=rect.height;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,coarse.matches?1.5:2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);draw();root?.classList.add('is-ready');}
+    const stage=root.querySelector<HTMLElement>('.lens-stage');
+    stage?.addEventListener('pointerdown',e=>{
+      if(!stage||!e.isPrimary||e.button!==0)return;
+      dragId=e.pointerId;previousX=e.clientX;tx=0;ty=0;px=0;py=0;
+      stage.setPointerCapture(e.pointerId);stage.classList.add('is-dragging');
+    });
+    stage?.addEventListener('pointermove',e=>{
+      if(!stage)return;
+      if(dragId===e.pointerId){
+        dragYaw+=(e.clientX-previousX)*.012;previousX=e.clientX;
+        if(paused||!visible)draw();
+      }else if(e.pointerType==='mouse'&&!paused&&dragId===null){
+        const r=stage.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1;
+      }
+    });
+    const endDrag=(e:PointerEvent)=>{if(dragId!==e.pointerId)return;dragId=null;stage?.classList.remove('is-dragging');tx=0;ty=0;};
+    stage?.addEventListener('pointerup',endDrag);
+    stage?.addEventListener('pointercancel',endDrag);
+    stage?.addEventListener('lostpointercapture',endDrag);
+    stage?.addEventListener('pointerleave',()=>{if(dragId===null){tx=0;ty=0;}});
+    root.querySelectorAll<HTMLButtonElement>('[data-turn]').forEach(button=>{
+      button.hidden=false;
+      button.addEventListener('click',()=>{dragYaw+=Number(button.dataset.turn)*.42;draw();});
+    });
+    toggle.hidden=false;toggle.addEventListener('click',()=>{paused=!paused;sync();});
+    motion.addEventListener('change',e=>{paused=e.matches;sync();});
+    document.addEventListener('visibilitychange',sync);
+    new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['data-garden-theme']});
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();},{threshold:.01}).observe(root);
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();renderer=null;root.classList.remove('is-ready');root.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.hidden=true);});
+    canvas.addEventListener('webglcontextrestored',()=>{renderer=createLensRenderer(canvas,coarse.matches);if(renderer){root.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.hidden=false);resize();sync();}});
+    resize();sync();
+  }
+</script>
+<style>
+  .living-lens{margin:0;min-width:0;position:relative;border:1px solid #c5e4c42b;border-radius:22px;background:radial-gradient(ellipse at 53% 45%,#315d49,transparent 66%),linear-gradient(145deg,#17372b,#0b201a);color:#e9f1db;overflow:hidden;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;}
+  .lens-stage{position:relative;aspect-ratio:1.07;min-height:0;touch-action:pan-y pinch-zoom;overflow:hidden;cursor:grab;user-select:none;}
+  canvas,.lens-fallback{width:100%;height:100%;position:absolute;inset:0;display:block;}
+  .lens-fallback{object-fit:contain}canvas{opacity:0}.is-ready canvas{opacity:1}.is-ready .lens-fallback{visibility:hidden}
+  .lens-caption,figcaption{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.95rem 1.2rem;color:#c1d8c5;font:500 .65rem/1.5 var(--g-ui);letter-spacing:.12em;}
+  figcaption{letter-spacing:.015em;font-size:.75rem;min-height:3rem;}
+  button{border:1px solid #b9d5bd70;color:#e8efdf;background:#10261e70;border-radius:99px;padding:.28rem .7rem;font:inherit;white-space:nowrap;}
+  .lens-stage{cursor:default}.is-ready .lens-stage{cursor:grab}.is-ready .lens-stage.is-dragging{cursor:grabbing}
+  .lens-hint{display:none}.is-ready .lens-hint{display:inline}.is-ready .lens-static{display:none}
+  .lens-controls{display:flex;align-items:center;gap:.35rem;flex-shrink:0}
+  .lens-controls button{min-width:44px;min-height:44px;padding:.35rem .65rem}
+  .lens-controls button[data-turn]{font-size:1rem;padding:0}
+  button[hidden]{display:none}
+  @media(max-width:760px){.lens-stage{aspect-ratio:1.45}.lens-caption,figcaption{padding:.6rem .8rem}figcaption{flex-wrap:wrap;justify-content:space-between}.lens-hint{flex:1;min-width:85px}.lens-controls{gap:.25rem}}
+</style>

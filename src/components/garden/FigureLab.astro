@@ -1,0 +1,51 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+import type { FigureKind } from '../../lib/luvich-figure.ts';
+interface Props {locale:GardenLocale;kind:FigureKind}
+const {locale,kind}=Astro.props;
+const vi=locale==='vi',compare=kind==='image-compare';
+---
+<section class="fig-lab" data-figure-lab data-kind={kind} data-lang={locale}>
+ <header><span class="fig-kicker">LUVICH LAB / VISUAL STUDY</span><h2 data-title>{compare?(vi?'So sánh hình ảnh':'Compare images'):(vi?'Khám phá hình ảnh':'Explore an image')}</h2><p>{compare?(vi?'Kéo thanh trượt để so sánh hai hình cùng khung.':'Move the slider to compare two aligned images.'):(vi?'Chọn điểm đánh dấu hoặc chú thích để khám phá từng chi tiết.':'Select a marker or its annotation to explore each detail.')}</p></header>
+ <p data-error role="status"></p>
+ <div data-body hidden>
+  <div class="fig-viewport" tabindex="0" aria-label={vi?'Khung hình có thể cuộn khi phóng to':'Scrollable image viewport when zoomed'}><div class="fig-stage" data-stage><img data-before alt="" decoding="async" />{compare&&<><img data-after alt="" decoding="async"/><div class="fig-divider" data-divider aria-hidden="true"></div></>}<div data-markers class="fig-markers"></div></div></div>
+  {compare&&<><div class="fig-labels"><span data-before-label></span><span data-after-label></span></div><label class="fig-range">{vi?'Ranh giới so sánh':'Comparison boundary'} <output data-split-value>50%</output><input data-split type="range" min="0" max="100" value="50" step="1"/></label><div class="fig-actions"><button type="button" data-position="100">{vi?'Chỉ trước':'Before only'}</button><button type="button" data-position="50">50 / 50</button><button type="button" data-position="0">{vi?'Chỉ sau':'After only'}</button></div></>}
+  <label class="fig-range">{vi?'Phóng to':'Zoom'} <output data-zoom-value>100%</output><input data-zoom type="range" min="100" max="200" value="100" step="10"/></label><button type="button" data-reset>{vi?'Đặt lại':'Reset'}</button>
+  {!compare&&<div class="fig-notes" data-notes></div>}
+ </div>
+</section>
+<script>
+import {figureParameters,parseHotspots,matchingAspect,type FigureKind} from '../../lib/luvich-figure.ts';
+for(const root of document.querySelectorAll<HTMLElement>('[data-figure-lab]')){
+ const vi=root.dataset.lang==='vi',kind=root.dataset.kind as FigureKind,compare=kind==='image-compare';
+ const q=<T extends Element>(s:string)=>root.querySelector<T>(s)!;
+ const error=q<HTMLElement>('[data-error]'),body=q<HTMLElement>('[data-body]');
+ const stage=q<HTMLElement>('[data-stage]'),before=q<HTMLImageElement>('[data-before]'),after=root.querySelector<HTMLImageElement>('[data-after]');
+ let cfg:Record<string,string>;
+ try{cfg=figureParameters(kind,Object.fromEntries(new URLSearchParams(location.search)));}catch{error.textContent=vi?'Cấu hình hình ảnh không hợp lệ.':'Invalid figure configuration.';continue;}
+ if(cfg.title)q('[data-title]').textContent=cfg.title;
+ const zoom=q<HTMLInputElement>('[data-zoom]'),split=root.querySelector<HTMLInputElement>('[data-split]');
+ const viewport=q<HTMLElement>('.fig-viewport');
+ const drawZoom=()=>{stage.style.width=`${zoom.value}%`;q('[data-zoom-value]').textContent=`${zoom.value}%`;};
+ const drawSplit=()=>{if(!split||!after)return;after.style.clipPath=`inset(0 0 0 ${split.value}%)`;q<HTMLElement>('[data-divider]').style.left=`${split.value}%`;q('[data-split-value]').textContent=`${split.value}%`;};
+ const spots=compare?[]:parseHotspots(cfg.hotspots),markers:HTMLButtonElement[]=[],notes:HTMLButtonElement[]=[];
+ let selected=-1;
+ const select=(index:number)=>{selected=index;markers.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));notes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));root.querySelectorAll<HTMLElement>('[data-note]').forEach((p,i)=>p.hidden=i!==index);};
+ spots.forEach((spot,i)=>{const marker=document.createElement('button');marker.type='button';marker.className='fig-marker';marker.style.left=`clamp(17px, ${spot.x}%, calc(100% - 17px))`;marker.style.top=`clamp(17px, ${spot.y}%, calc(100% - 17px))`;marker.textContent=String(i+1);marker.setAttribute('aria-label',`${i+1}. ${spot.label}`);marker.addEventListener('click',()=>select(i));q('[data-markers]').append(marker);markers.push(marker);
+  const item=document.createElement('div'),button=document.createElement('button'),p=document.createElement('p');button.type='button';button.textContent=`${i+1}. ${spot.label}`;p.dataset.note='';p.textContent=spot.note;button.addEventListener('click',()=>select(selected===i?-1:i));item.append(button,p);q('[data-notes]').append(item);notes.push(button);});
+ select(-1);
+ zoom.addEventListener('input',drawZoom);split?.addEventListener('input',drawSplit);
+ root.querySelectorAll<HTMLButtonElement>('[data-position]').forEach(b=>b.addEventListener('click',()=>{if(split){split.value=b.dataset.position!;drawSplit();}}));
+ q('[data-reset]').addEventListener('click',()=>{zoom.value='100';if(split)split.value='50';drawZoom();drawSplit();select(-1);viewport.scrollLeft=0;viewport.scrollTop=0;});
+ const load=(img:HTMLImageElement,src:string,alt:string)=>new Promise<void>((resolve,reject)=>{img.alt=alt;img.addEventListener('load',()=>resolve(),{once:true});img.addEventListener('error',()=>reject(new Error('image load')),{once:true});img.src=src;if(img.complete&&img.naturalWidth>0)resolve();});
+ if(compare){q('[data-before-label]').textContent=cfg.beforeLabel||(vi?'Trước':'Before');q('[data-after-label]').textContent=cfg.afterLabel||(vi?'Sau':'After');}
+ Promise.all([load(before,cfg.src,cfg.alt),...(after?[load(after,cfg.after,cfg.afterAlt)]:[])]).then(()=>{
+ if(after&&!matchingAspect(before.naturalWidth,before.naturalHeight,after.naturalWidth,after.naturalHeight)){error.textContent=vi?'Hai hình cần có cùng tỷ lệ khung hình để so sánh.':'Both images must have matching aspect ratios.';return;}
+ stage.style.aspectRatio=`${before.naturalWidth} / ${before.naturalHeight}`;body.hidden=false;drawZoom();drawSplit();
+ }).catch(()=>{error.textContent=vi?'Không tải được hình ảnh. Kiểm tra đường dẫn.':'Image could not load. Check the path.';});
+}
+</script>
+<style>
+.fig-lab{box-sizing:border-box;padding:clamp(14px,4vw,32px);border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#2d4d52,transparent 65%),#142832;color:#f3f0e6;font:400 14px/1.6 'Be Vietnam Pro',system-ui,sans-serif;min-width:0;color-scheme:dark}.fig-lab [hidden]{display:none!important}.fig-lab h2{font:500 clamp(24px,5vw,34px)/1.2 Lora,Georgia,serif;color:inherit;margin:10px 0}.fig-lab p{margin:6px 0 14px;color:#d3e2df}.fig-kicker{font-size:10px;letter-spacing:.14em;color:#b2dfce;font-weight:600}.fig-viewport{overflow:auto;max-height:520px;border:1px solid #60817f;border-radius:12px;background:#10232d;overscroll-behavior:contain}.fig-stage{position:relative;width:100%;min-width:0;isolation:isolate}.fig-stage img{display:block;width:100%;height:100%;object-fit:contain;margin:0;border-radius:0}.fig-stage [data-after]{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}.fig-divider{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #fff3dc;pointer-events:none}.fig-markers{position:absolute;inset:0;pointer-events:none}.fig-lab :global(.fig-marker){position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:34px;height:34px;min-width:34px;min-height:34px;border-radius:50%;background:#153b3c;color:#fff3dc;border:2px solid #ffd095;padding:0;font-weight:600;box-shadow:0 0 0 3px #10232d88}.fig-lab button,.fig-lab :global(.fig-notes button){font:inherit;cursor:pointer;min-height:44px;padding:7px 13px;border:1px solid #6e9393;border-radius:22px;color:#f3f0e6;background:#19343b}.fig-lab :global(.fig-marker[aria-pressed=true]),.fig-lab :global(.fig-notes button[aria-pressed=true]){background:#ffd095;color:#17282e}.fig-lab button:focus-visible,.fig-lab input:focus-visible,.fig-viewport:focus-visible,.fig-lab :global(.fig-marker:focus-visible),.fig-lab :global(.fig-notes button:focus-visible){outline:3px solid #ffd095;outline-offset:2px}.fig-range{display:block;margin:14px 0 8px}.fig-range output{float:right;color:#ffd095}.fig-range input{display:block;width:100%;height:30px;accent-color:#a7dfce}.fig-labels,.fig-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0}.fig-labels{color:#b8d5d1;font-size:12px}.fig-actions{justify-content:flex-start}.fig-notes{margin-top:16px;display:grid;gap:8px}.fig-lab :global(.fig-notes p){margin:8px 0 4px;color:#d3e2df}.fig-lab :global(.fig-notes p[hidden]){display:none}.fig-lab :global(.fig-notes button){width:100%;text-align:left;border-radius:9px}.fig-lab [data-error]:empty{display:none}.fig-lab [data-error]{color:#ffd095}@media(max-width:400px){.fig-lab{padding:12px}.fig-viewport{max-height:400px}}
+</style>

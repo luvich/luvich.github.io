@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {orderedChapters,readingKey,relatedPosts,parsePosition,isResumable,positionKey} from '../src/utils/reading-navigation.ts';
+const p=(slug,order,lang='vi',extra={})=>({slug,data:{published:new Date('2026-01-01'),seriesOrder:order,lang,...extra}});
+const a=p('a',1,'vi',{translationKey:'one',tags:['x'],category:'math'}), ae=p('a-en',1,'en',{translationKey:'one'}), b=p('b',2), c=p('c',3,'vi',{tags:['x'],category:'math'}), d=p('d',0,'vi',{draft:true});
+assert.deepEqual(orderedChapters([b,ae,d,c,a],'vi').map(x=>x[1].slug),['a','b','c']);
+assert.deepEqual(orderedChapters([b,ae,d,c,a],'en').map(x=>x[1].slug),['a-en','b','c']);
+assert.equal(readingKey(a),readingKey(ae));
+assert.deepEqual(relatedPosts(a,[b,ae,d,c,a],'vi',[readingKey(b)]).map(x=>x.slug),['c']);
+assert.deepEqual(relatedPosts(a,[b,ae,d,c,a],'vi').map(x=>x.slug),['c','b']);
+assert.deepEqual(orderedChapters([],'vi'),[]);
+assert.notEqual(positionKey(a.slug),positionKey(ae.slug));
+assert.deepEqual(parsePosition('{"fraction":0.42,"updated":123}'),{fraction:.42,updated:123});
+for(const raw of [null,'x','[]','{"fraction":2,"updated":1}','{"fraction":0.2,"updated":0}','{"fraction":"0.2","updated":1}'])assert.equal(parsePosition(raw),null);
+for(const [f,expected] of [[0,false],[.049,false],[.05,true],[.5,true],[.98,false],[1,false]])assert.equal(isResumable({fraction:f,updated:1}),expected);
+console.log('navigation tests PASS');

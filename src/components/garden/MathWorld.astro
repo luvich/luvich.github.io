@@ -1,0 +1,37 @@
+---
+import TensorLab from './TensorLab.astro';
+import DeterminantLab from './DeterminantLab.astro';
+import type { GardenLocale } from '../../i18n/garden';
+import { gardenPath, series } from '../../utils/garden-catalog';
+import { url } from '../../utils/url-utils';
+interface Props {locale: GardenLocale; counts: Record<string, number>}
+const {locale, counts} = Astro.props;
+const vi=locale==='vi';
+const mathSeries=series.filter(s=>s.world==='mathematics');
+---
+<div class="g-math-world">
+  <header class="mw-hero">
+    <img class="mw-hero-art" src={url('/garden/art/mathematics.webp')} alt="" width="768" height="509" fetchpriority="high" />
+    <div class="mw-hero-copy">
+      <span class="mw-kicker">01 / {vi?'THẾ GIỚI TOÁN HỌC':'MATHEMATICAL UNIVERSE'}</span>
+      <h1>{vi?'Toán học':'Mathematics'}<br/><em>{vi?'không chỉ là công thức.':'beyond the equations.'}</em></h1>
+      <p>{vi?'Nhìn một ý tưởng từ nhiều góc độ. Từ những câu hỏi tưởng như đơn giản đến vẻ đẹp của các cấu trúc trừu tượng.':'See an idea from different angles. From deceptively simple questions to the beauty of abstract structures.'}</p>
+      <div class="mw-actions"><a class="mw-primary" href="#mw-journeys">{vi?'Chọn hành trình':'Choose a journey'} <span aria-hidden="true">↘</span></a><a href="#mw-labs">{vi?'Thử thí nghiệm':'Try an experiment'} <span aria-hidden="true">↘</span></a></div>
+    </div>
+    <span class="mw-art-note" aria-hidden="true">LUVICH / 01</span>
+  </header>
+  <section id="mw-journeys" class="g-section mw-section" aria-labelledby="mw-journeys-title">
+    <div class="g-section-head"><div><span class="g-section-index">01 / {vi?'HÀNH TRÌNH':'JOURNEYS'}</span><h2 id="mw-journeys-title">{vi?'Hai lối đi, một niềm tò mò':'Two paths, one curiosity'}</h2></div></div>
+    <div class="mw-journeys">
+      {mathSeries.map((s,i)=><a class="mw-journey" href={url(gardenPath(locale,`series/${s.id}`))}>
+        <div class="mw-journey-art"><img src={url(i===0?'/garden/art/mathematics.webp':'/garden/art/research.webp')} alt="" width="768" height="512" loading="lazy" decoding="async"/><span aria-hidden="true">0{i+1} / {i===0?'INTUITION':'STRUCTURE'}</span></div>
+        <div class="mw-journey-copy"><span class="g-eyebrow">{counts[s.id]?`${counts[s.id]} ${vi?'bài viết':'articles'}`:(vi?'Đang chuẩn bị':'In preparation')}</span><h3>{s[locale]}</h3><p>{vi?s.viDesc:s.enDesc}</p><span class="mw-journey-link">{vi?'Khám phá series':'Explore series'} <span aria-hidden="true">↗</span></span></div>
+      </a>)}
+    </div>
+  </section>
+  <section id="mw-labs" class="g-section mw-section" aria-labelledby="mw-labs-title">
+    <div class="g-section-head"><div><span class="g-section-index">02 / LUVICH LAB</span><h2 id="mw-labs-title">{vi?'Tự tay khám phá':'Discover by doing'}</h2></div><span class="g-section-note">{vi?'Hai thí nghiệm tương tác':'Two interactive experiments'}</span></div>
+    <TensorLab locale={locale}/>
+    <DeterminantLab locale={locale}/>
+  </section>
+</div>

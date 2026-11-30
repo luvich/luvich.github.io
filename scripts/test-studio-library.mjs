@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {blankDraft,exportDraft} from '../src/lib/luvich-studio.ts';
+import {restoreLibrary,saveActive,addDraft,selectDraft,deleteDraft,translationPeers,createTranslation,filterDrafts} from '../src/lib/luvich-studio-library.ts';
+const legacy={...blankDraft(),title:'Bản tiếng Việt',slug:'ban-vi',body:'$$x^2$$\n\n::lab{kind="tensor"}',series:'tensor-universe',seriesOrder:'2',image:'/images/luvich-media/'+'a'.repeat(64)+'.png'};
+let l=restoreLibrary(null,JSON.stringify(legacy),'a',1);assert.deepEqual(l.records[0].draft,legacy);
+const migrated=JSON.stringify(l);assert.deepEqual(restoreLibrary(migrated,'broken','unused',2),l);assert.throws(()=>restoreLibrary('broken',JSON.stringify(legacy),'b',2));
+l=saveActive(l,{...legacy,description:'updated'},3);l=addDraft(l,'b',4);assert.equal(l.activeId,'b');assert.equal(l.records[0].draft.description,'updated');assert.equal(l.records[1].draft.body,'');
+l=selectDraft(l,'a');l=createTranslation(l,'en',5);assert.equal(l.activeId,'en');const original=l.records[0].draft,translated=l.records[2].draft;assert.equal(translated.lang,'en');assert.equal(translated.translationKey,original.translationKey);assert.equal(translated.series,original.series);assert.equal(translated.seriesOrder,original.seriesOrder);assert.equal(translated.image,original.image);assert.equal(translated.body,'');assert.equal(translated.slug,'');assert.equal(translationPeers(l,translated,'en')[0].id,'a');assert.throws(()=>createTranslation(l,'extra',6));
+assert.deepEqual(filterDrafts(l,'bản tiếng','vi','tensor-universe').map(r=>r.id),['a']);assert.deepEqual(filterDrafts(l,'','en','tensor-universe').map(r=>r.id),['en']);assert.deepEqual(filterDrafts(l,'','','none').map(r=>r.id),['b']);
+assert.match(exportDraft(original).markdown,/draft: true/);assert.match(exportDraft(original).markdown,/translationKey: "translation-a"/);assert.deepEqual(restoreLibrary(JSON.stringify(l),null,'z',10),l);
+assert.throws(()=>selectDraft(l,'missing'));assert.throws(()=>addDraft(l,'a',6));assert.throws(()=>restoreLibrary(JSON.stringify({...l,activeId:'missing'}),null,'z',6));assert.throws(()=>restoreLibrary(JSON.stringify({...l,records:[l.records[0],l.records[0]]}),null,'z',6));
+l=deleteDraft(l,'en');assert.equal(l.activeId,'a');l=deleteDraft(l,'b');assert.throws(()=>deleteDraft(l,'a'));for(let i=0;i<99;i++)l=addDraft(l,'id-'+i,7+i);assert.throws(()=>addDraft(l,'overflow',110));
+console.log('Draft library: legacy migration, independent drafts, translation pairing, filtering, export, corruption and capacity PASS');

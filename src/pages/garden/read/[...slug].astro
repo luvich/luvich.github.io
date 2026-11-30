@@ -1,0 +1,10 @@
+---
+import GardenReader from '../../../components/garden/GardenReader.astro';
+import { getSortedPosts } from '../../../utils/content-utils';
+export async function getStaticPaths() {
+  const posts = (await getSortedPosts()).filter(p=>!p.data.draft);
+  return posts.map(entry=>({params:{slug:entry.slug},props:{entry}}));
+}
+const {entry}=Astro.props;
+---
+<GardenReader locale="vi" entry={entry}/>

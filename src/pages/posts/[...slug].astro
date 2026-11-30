@@ -1,5 +1,10 @@
 ---
+import EmbedResize from "../../components/garden/EmbedResize.astro";
+import "../../styles/luvich-embeds.css";
+import "../../styles/luvich-math.css";
+import "../../styles/luvich-literature.css";
 import path from "node:path";
+import { socialCover } from "../../utils/social-cover";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import I18nKey from "@i18n/i18nKey";
@@ -27,6 +32,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const socialImage = await socialCover(entry.data.image, entry.id);
 const { Content, headings, remarkPluginFrontmatter } = await entry.render();
 
 // CHANGE THIS:
@@ -70,6 +76,7 @@ const jsonLd = {
   description={entry.data.description}
   lang={entry.data.lang}
   setOGTypeArticle={true}
+  socialImage={socialImage}
   headings={[]}
 >
   <script
@@ -215,4 +222,5 @@ const jsonLd = {
     )}
   </a>
 </div>
+<EmbedResize />
 </MainGridLayout>

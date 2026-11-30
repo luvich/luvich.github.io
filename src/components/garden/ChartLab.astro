@@ -1,0 +1,63 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+interface Props { locale: GardenLocale }
+const { locale } = Astro.props;
+const vi=locale==='vi';
+---
+<section class="chart-lab" data-chart-lab data-lang={locale}>
+  <header><span class="kicker">LUVICH LAB / DATA STUDY</span><h2 data-title>{vi?'Biểu đồ tương tác':'Interactive chart'}</h2><p>{vi?'Chọn một điểm để khám phá dữ liệu.':'Select a point to explore the data.'}</p></header>
+  <div class="plot"><svg data-plot viewBox="0 0 400 290" role="img" aria-label={vi?'Biểu đồ dữ liệu':'Data chart'}></svg></div>
+  <div class="selection">
+    <label>{vi?'Điểm dữ liệu':'Data point'} <output data-index>1</output><input data-select type="range" min="1" max="2" value="1" step="1" disabled /></label>
+    <div class="actions"><button data-prev type="button" disabled>{vi?'Trước':'Previous'}</button><button data-next type="button" disabled>{vi?'Sau':'Next'}</button><button data-reset type="button" disabled>{vi?'Đặt lại':'Reset'}</button></div>
+    <div class="metrics" aria-live="polite"><div><span data-x-label>x</span><strong data-x>—</strong></div><div><span data-y-label>y</span><strong data-y>—</strong></div></div>
+  </div>
+  <details><summary>{vi?'Xem bảng dữ liệu':'View data table'}</summary><table><thead><tr><th scope="col">#</th><th scope="col" data-tx>x</th><th scope="col" data-ty>y</th></tr></thead><tbody data-rows></tbody></table></details>
+  <p data-error role="status" hidden></p>
+</section>
+<script>
+ import { chartConfig, chartBounds } from '../../lib/luvich-chart.ts';
+ const ns='http://www.w3.org/2000/svg';
+ for(const root of document.querySelectorAll<HTMLElement>('[data-chart-lab]')){
+  const vi=root.dataset.lang==='vi';
+  const q=<T extends Element>(s:string)=>root.querySelector<T>(s)!;
+  const set=(s:string,v:string)=>{q(s).textContent=v;};
+  let cfg:ReturnType<typeof chartConfig>;
+  try{cfg=chartConfig(Object.fromEntries(new URLSearchParams(location.search)));}catch{const e=q<HTMLElement>('[data-error]');e.hidden=false;e.textContent=vi?'Cấu hình biểu đồ không hợp lệ.':'Invalid chart configuration.';continue;}
+  const svg=q<SVGSVGElement>('[data-plot]'),range=q<HTMLInputElement>('[data-select]'),rows=q<HTMLElement>('[data-rows]');
+  const prev=q<HTMLButtonElement>('[data-prev]'),next=q<HTMLButtonElement>('[data-next]'),reset=q<HTMLButtonElement>('[data-reset]');
+  const {points,mode,xLabel,yLabel}=cfg;const {xmin,xmax,ymin,ymax}=chartBounds(points,mode);
+  const sx=(v:number)=>54+320*(v-xmin)/(xmax-xmin),sy=(v:number)=>238-211*(v-ymin)/(ymax-ymin);
+  const fmt=(v:number)=>String(Number(v.toPrecision(6)));
+  const add=(tag:string,attrs:Record<string,string|number>,text?:string)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(text!==undefined)el.textContent=text;svg.append(el);return el;};
+  set('[data-title]',cfg.title||(vi?'Biểu đồ tương tác':'Interactive chart'));
+  for(const s of ['[data-x-label]','[data-tx]'])set(s,xLabel);for(const s of ['[data-y-label]','[data-ty]'])set(s,yLabel);
+  let selected=0;
+  function render(){
+   svg.replaceChildren();
+   for(let i=0;i<=4;i++){const x=xmin+(xmax-xmin)*i/4,y=ymin+(ymax-ymin)*i/4;add('path',{d:`M${sx(x)} 27V238 M54 ${sy(y)}H374`,stroke:'#35525d','stroke-width':.7});add('text',{x:sx(x),y:254,'text-anchor':'middle',fill:'#b7cbd2','font-size':9},fmt(x));add('text',{x:49,y:sy(y)+3,'text-anchor':'end',fill:'#b7cbd2','font-size':9},fmt(y));}
+   add('path',{d:'M54 27V238H374',stroke:'#a8c2c9',fill:'none'});
+   if(ymin<=0&&ymax>=0)add('path',{d:`M54 ${sy(0)}H374`,stroke:'#a8c2c9','stroke-dasharray':'4 4'});
+   if(mode==='line')add('polyline',{points:points.map(p=>`${sx(p.x)},${sy(p.y)}`).join(' '),stroke:'#8bdac4','stroke-width':2.5,fill:'none'});
+   const spacing=mode==='bar'?Math.min(...points.slice(1).map((p,i)=>sx(p.x)-sx(points[i].x))):0;
+   const width=Math.min(30,spacing*.7);
+   points.forEach((p,i)=>{
+    const active=i===selected,color=active?'#ffd19a':'#80cbb8';
+    if(mode==='bar') { const bar=add('rect',{x:sx(p.x)-width/2,y:Math.min(sy(0),sy(p.y)),width,height:Math.max(1,Math.abs(sy(p.y)-sy(0))),fill:color,rx:1,style:'cursor:pointer'});bar.addEventListener('click',()=>{selected=i;render();}); }
+    add('circle',{cx:sx(p.x),cy:sy(p.y),r:active?5:3,fill:color,stroke:'#112a35','stroke-width':1});
+    const hit=add('circle',{cx:sx(p.x),cy:sy(p.y),r:10,fill:'transparent','pointer-events':'all',style:'cursor:pointer'});hit.addEventListener('click',()=>{selected=i;render();});
+   });
+   add('text',{x:214,y:280,'text-anchor':'middle',fill:'#b7cbd2','font-size':10},xLabel.length>30?xLabel.slice(0,27)+'…':xLabel);
+   add('text',{x:54,y:15,fill:'#b7cbd2','font-size':10},yLabel.length>30?yLabel.slice(0,27)+'…':yLabel);
+   const p=points[selected];range.value=String(selected+1);set('[data-index]',`${selected+1} / ${points.length}`);set('[data-x]',String(p.x));set('[data-y]',String(p.y));prev.disabled=selected===0;next.disabled=selected===points.length-1;
+   for(const [i,row] of Array.from(rows.children).entries())row.classList.toggle('selected',i===selected);
+  }
+  for(const [i,p] of points.entries()){const tr=document.createElement('tr');for(const value of [i+1,p.x,p.y]){const td=document.createElement('td');td.textContent=String(value);tr.append(td);}rows.append(tr);}
+  range.max=String(points.length);range.disabled=false;reset.disabled=false;
+  range.addEventListener('input',()=>{selected=Number(range.value)-1;render();});prev.addEventListener('click',()=>{if(selected>0){selected--;render();}});next.addEventListener('click',()=>{if(selected<points.length-1){selected++;render();}});reset.addEventListener('click',()=>{selected=0;render();});render();
+ }
+</script>
+<style>
+ .chart-lab{box-sizing:border-box;min-width:0;padding:clamp(.8rem,4vw,2rem);color:#f6f2e6;background:radial-gradient(ellipse at 95% 0%,#304b53,#142a36 65%);border:1px solid #56727b;border-radius:18px;font:400 .9rem/1.6 'Be Vietnam Pro',sans-serif;overflow-wrap:anywhere}
+ .chart-lab h2{font:500 clamp(1.4rem,4vw,2.1rem)/1.25 Lora,Georgia,serif;margin:.45rem 0;color:inherit}.chart-lab p{margin:.5rem 0 1rem;color:#c7d9df}.kicker{font-size:.67rem;letter-spacing:.13em;font-weight:600;color:#acd9cd}.plot{background:#112630;border:1px solid #45616b;border-radius:13px;padding:.5rem}.plot svg{display:block;width:100%;height:auto;max-width:650px;margin:auto}.selection{margin:1rem 0}.selection label{display:block}.selection output{float:right;color:#ffd19a}.selection input{width:100%;accent-color:#85d2be;min-height:44px}.actions{display:flex;gap:.5rem;flex-wrap:wrap}.actions button{border:1px solid #8aa7ad;color:inherit;background:transparent;border-radius:99px;min-height:44px;padding:.4rem .9rem;font:inherit;cursor:pointer}.actions button:disabled{opacity:.45;cursor:default}.actions button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ffd19a;outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1rem}.metrics div{border-top:1px solid #64808a;padding-top:.5rem}.metrics span{display:block;color:#c7d9df}.metrics strong{font-size:1.5rem;color:#ffd19a;font-variant-numeric:tabular-nums}.chart-lab details{border-top:1px solid #64808a;padding-top:.8rem}.chart-lab summary{cursor:pointer;min-height:44px;align-content:center}.chart-lab table{width:100%;border-collapse:collapse;table-layout:fixed}.chart-lab th,.chart-lab :global(td){text-align:right;padding:.35rem;border-bottom:1px solid #46626d}.chart-lab :global(tr.selected){background:#3a515c;color:#ffd19a}
+</style>

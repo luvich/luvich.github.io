@@ -1,0 +1,82 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+import { labParameters } from '../../lib/luvich-lab-config.ts';
+interface Props {locale: GardenLocale;kind:'linear-transform'|'quadratic'}
+const {locale,kind}=Astro.props;
+const vi=locale==='vi',linear=kind==='linear-transform';
+const initial=labParameters(kind,{});
+const title=linear?(vi?'Biến đổi tuyến tính':'Linear transformation'):(vi?'Khám phá hàm bậc hai':'Explore quadratic functions');
+---
+<section class="clab" data-clab={kind} data-lang={locale} aria-label={title}>
+  <div class="clab-copy">
+    <span class="clab-kicker">LUVICH LAB / {linear?'003 · GEOMETRY':'004 · FUNCTIONS'}</span>
+    <h2>{title}</h2>
+    <p>{linear?(vi?'Thay đổi bốn phần tử của ma trận A. Quan sát ảnh của hình vuông đơn vị, định thức và hạng.':'Change the four entries of A. Observe the transformed unit square, determinant and rank.'):(vi?'Thay đổi a, b, c của hàm y = ax² + bx + c. Quan sát đồ thị và số nghiệm thực.':'Change a, b, c of y = ax² + bx + c. Observe the graph and number of real roots.')}</p>
+  </div>
+  <div class="clab-plot">
+    <svg viewBox="0 0 320 320" role="img" aria-label={vi?'Đồ thị tương tác':'Interactive graph'}>
+      <rect x="10" y="10" width="300" height="300" rx="12" fill="#101e27"/>
+      <g stroke="#afcbc8" stroke-opacity=".15" stroke-width=".7">
+        {Array.from({length:11},(_,i)=><path d={`M${20+i*28} 20V300 M20 ${20+i*28}H300`}/>)}
+      </g>
+      <path d="M20 160H300 M160 20V300" stroke="#a9c1bd" stroke-opacity=".65"/>
+      <g fill="#c5dbd6" font-size="10"><text x="301" y="153">x</text><text x="167" y="20">y</text><text x="164" y="173">0</text><text x="292" y="173">5</text><text x="20" y="173">−5</text><text x="164" y="26">5</text><text x="164" y="299">−5</text></g>
+      {linear?<g><rect x="160" y="132" width="28" height="28" stroke="#d5dac9" stroke-dasharray="4 4" fill="none"/><polygon data-shape points="160,160 188,160 202,132 174,132" fill="#72d8b5" fill-opacity=".35" stroke="#72d8b5" stroke-width="2"/><line data-u x1="160" y1="160" x2="188" y2="160" stroke="#ffcd85" stroke-width="3"/><line data-v x1="160" y1="160" x2="174" y2="132" stroke="#cdb5ff" stroke-width="3"/></g>:<svg x="20" y="20" width="280" height="280" viewBox="20 20 280 280" overflow="hidden"><path data-curve fill="none" stroke="#ffca8b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle data-vertex r="4" fill="#cdb5ff" visibility="hidden"/></svg>}
+    </svg>
+    <p class="clab-legend">{linear?(vi?'Nét đứt: hình vuông gốc · Vàng/tím: ảnh hai vector cơ sở':'Dashed: original square · Gold/purple: transformed basis vectors'):(vi?'Vàng: đồ thị · Tím: đỉnh (nếu nằm trong khung)':'Gold: graph · Purple: vertex (if in view)')}</p>
+  </div>
+  <div class="clab-controls">
+    <output class="clab-formula" data-formula aria-label={vi?'Công thức':'Formula'}></output>
+    <div class="clab-inputs">{Object.entries(initial).map(([key,value])=><label><span>{key} <output data-value={key}>{value.toFixed(1)}</output></span><input type="range" min="-2" max="2" step="0.1" value={value} data-coeff={key} disabled/></label>)}</div>
+    <div class="clab-actions">
+      <button type="button" data-preset="first" disabled>{linear?(vi?'Hạng 1':'Rank 1'):(vi?'Hai nghiệm':'Two roots')}</button>
+      <button type="button" data-preset="second" disabled>{linear?(vi?'Phản xạ':'Reflection'):(vi?'Hàm tuyến tính':'Linear function')}</button>
+      <button type="button" data-preset="reset" disabled>{vi?'Đặt lại':'Reset'}</button>
+    </div>
+    <div class="clab-metrics" aria-live="polite" aria-atomic="true">
+      {(linear?(vi?['Định thức','Diện tích','Hạng']:['Determinant','Area','Rank']):(vi?['Bậc','Biệt thức','Số nghiệm thực']:['Degree','Discriminant','Real roots'])).map((label,i)=><div><span>{label}</span><strong data-metric={i}>—</strong></div>)}
+    </div>
+    <p data-summary class="clab-summary"></p>
+  </div>
+</section>
+<script>
+ import { labParameters,linearMetrics,quadraticMetrics,quadraticValue } from '../../lib/luvich-lab-config.ts';
+ for(const root of document.querySelectorAll<HTMLElement>('[data-clab]')){
+   const kind=root.dataset.clab!;
+   const linear=kind==='linear-transform',vi=root.dataset.lang==='vi';
+   const defaults=labParameters(kind,Object.fromEntries(new URLSearchParams(location.search)),false);
+   let p={...defaults};
+   const inputs=[...root.querySelectorAll<HTMLInputElement>('input[data-coeff]')];
+   const q=(s:string)=>root.querySelector<HTMLElement>(s);
+   const setText=(s:string,v:string)=>{const el=q(s);if(el)el.textContent=v;};
+   const point=(x:number,y:number)=>`${160+28*x},${160-28*y}`;
+   const fmt=(v:number)=>Number.isFinite(v)?String(Number(v.toFixed(2))):'∞';
+   function render(){
+     inputs.forEach(input=>{const k=input.dataset.coeff!;input.value=String(p[k]);setText(`[data-value="${k}"]`,p[k].toFixed(1));});
+     let values:string[];
+     if(linear){
+       const {a,b,c,d}=p;
+       setText('[data-formula]',`A = [ ${a}  ${b} ; ${c}  ${d} ]`);
+       root.querySelector('[data-shape]')?.setAttribute('points',[point(0,0),point(a,c),point(a+b,c+d),point(b,d)].join(' '));
+       for(const [sel,x,y] of [['[data-u]',a,c],['[data-v]',b,d]] as const){const el=root.querySelector(sel);el?.setAttribute('x2',String(160+28*x));el?.setAttribute('y2',String(160-28*y));}
+       const m=linearMetrics(p);values=[fmt(m.det),fmt(m.area),String(m.rank)];
+       setText('[data-summary]',m.rank<2?(vi?'Hình vuông bị thu về chiều thấp hơn.':'The square collapses into a lower dimension.'):(m.det<0?(vi?'Hướng bị đảo ngược.':'Orientation reverses.'):(vi?'Hướng được bảo toàn.':'Orientation is preserved.')));
+     }else{
+       setText('[data-formula]',`y = (${p.a})x² + (${p.b})x + (${p.c})`);
+       const curve=Array.from({length:201},(_,i)=>{const x=-5+i/20;return `${i?'L':'M'}${point(x,quadraticValue(p,x))}`;}).join(' ');
+       root.querySelector('[data-curve]')?.setAttribute('d',curve);
+       const m=quadraticMetrics(p);values=[String(m.degree),m.discriminant===null?'—':fmt(m.discriminant),fmt(m.roots)];
+       const vertex=root.querySelector('[data-vertex]');if(m.vertex&&vertex&&m.vertex.every(v=>Math.abs(v)<=5)){vertex.setAttribute('visibility','visible');vertex.setAttribute('cx',String(160+28*m.vertex[0]));vertex.setAttribute('cy',String(160-28*m.vertex[1]));}else vertex?.setAttribute('visibility','hidden');
+       setText('[data-summary]',p.a===0?(p.b===0&&p.c===0?(vi?'Hàm đồng nhất bằng 0; mọi số thực là nghiệm.':'The zero polynomial: every real number is a root.'):(vi?'Không còn là hàm bậc hai.':'This is no longer quadratic.')):(vi?'Biệt thức quyết định số nghiệm thực.':'The discriminant determines the number of real roots.'));
+       if(p.a===0&&p.b===0&&p.c===0)values[0]='—';
+     }
+     values.forEach((v,i)=>setText(`[data-metric="${i}"]`,v));
+   }
+   inputs.forEach(input=>{input.disabled=false;input.addEventListener('input',()=>{p={...p,[input.dataset.coeff!]:Number(input.value)};render();});});
+   root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach(button=>{button.disabled=false;button.addEventListener('click',()=>{p=button.dataset.preset==='reset'?{...defaults}:linear?(button.dataset.preset==='first'?{a:1,b:1,c:1,d:1}:{a:1,b:0,c:0,d:-1}):(button.dataset.preset==='first'?{a:1,b:0,c:-1}:{a:0,b:1,c:0});render();});});
+   render();
+ }
+</script>
+<style>
+ .clab{box-sizing:border-box;display:grid;gap:1.3rem;padding:clamp(14px,4vw,30px);background:radial-gradient(ellipse at 90% 0%,#314d53,#182a35 70%);color:#f6f3e8;border:1px solid #56737a;border-radius:20px;min-width:0;font-family:var(--g-ui,system-ui,sans-serif);line-height:1.6}.clab *{box-sizing:border-box}.clab h2{font:500 clamp(1.5rem,5vw,2.4rem)/1.25 var(--g-display,Georgia,serif);margin:.5rem 0}.clab p{font-size:.88rem;margin:.5rem 0;color:#d9e5df}.clab-kicker{font-size:.7rem;letter-spacing:.14em;color:#b6d9ce;font-weight:600}.clab-plot{padding:.6rem;background:#101e27;border:1px solid #58737b;border-radius:16px;min-width:0}.clab-plot>svg{display:block;width:100%;max-width:420px;margin:auto}.clab-plot svg svg{overflow:hidden}.clab-legend{text-align:center}.clab-inputs,.clab-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem}.clab-inputs label{display:block;min-width:0;font-size:.85rem}.clab-inputs label span{display:flex;justify-content:space-between;gap:.5rem}.clab-inputs input{width:100%;margin:0;min-height:44px;accent-color:#8fdec2}.clab-formula{display:block;background:#10232c;border-radius:10px;padding:.6rem .8rem;margin-bottom:.8rem;font-size:1rem;overflow-wrap:anywhere}.clab-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}.clab-actions button{min-height:44px;background:transparent;color:inherit;border:1px solid #94b5b2;border-radius:999px;padding:.45rem .8rem;font:inherit;font-size:.8rem;cursor:pointer}.clab-actions button:first-child{background:#b5e6d0;color:#152e2b}.clab :is(button,input):focus-visible{outline:3px solid #ffcf8c;outline-offset:2px}.clab-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.clab-metrics div{border-top:1px solid #749294;padding-top:.5rem;min-width:0}.clab-metrics span{display:block;font-size:.72rem;color:#d9e5df;overflow-wrap:anywhere}.clab-metrics strong{font:500 1.6rem/1.5 var(--g-display,Georgia,serif);color:#ffcf8c;font-variant-numeric:tabular-nums}.clab-summary{min-height:2.7em}.clab [hidden]{display:none!important}@media(min-width:850px){.clab{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.clab-copy{grid-column:1}.clab-plot{grid-column:2;grid-row:1/3}.clab-controls{grid-column:1}}@media(max-width:360px){.clab-inputs{grid-template-columns:1fr}.clab-plot{padding:.25rem}.clab-metrics strong{font-size:1.25rem}}
+</style>

@@ -1,0 +1,46 @@
+---
+import type { GardenLocale } from '../../i18n/garden';
+import { gardenPath, series } from '../../utils/garden-catalog';
+import { url } from '../../utils/url-utils';
+interface Props { locale: GardenLocale; count: number }
+const {locale,count}=Astro.props;
+const vi=locale==='vi';
+const journey=series.find(s=>s.id==='between-the-lines')!;
+---
+<div class="lw-world">
+  <header class="lw-hero">
+    <img src={url('/garden/art/literature.webp')} alt="" width="768" height="509" fetchpriority="high" />
+    <div class="lw-hero-copy"><span class="lw-kicker">02 / {vi?'KHÔNG GIAN VĂN CHƯƠNG':'LITERARY SANCTUARY'}</span><h1>{vi?'Văn học':'Literature'}<br/><em>{vi?'Giữa những dòng chữ.':'Between the lines.'}</em></h1><p>{vi?'Đọc chậm hơn một chút. Lắng nghe những điều một câu chữ có thể gợi lên, ở cả nguyên bản lẫn bản dịch.':'Read a little more slowly. Listen to what a line can evoke, in both the original and its translation.'}</p><div class="lw-actions"><a href="#lw-journey">{vi?'Khám phá series':'Explore the series'} ↘</a><a href="#lw-reading">{vi?'Thử đọc song ngữ':'Try parallel reading'} ↘</a></div></div>
+  </header>
+  <section id="lw-journey" class="g-section lw-section" aria-labelledby="lw-journey-title"><div class="g-section-head"><div><span class="g-section-index">01 / {vi?'HÀNH TRÌNH':'JOURNEY'}</span><h2 id="lw-journey-title">{vi?'Một nơi để đọc chậm':'A place to read slowly'}</h2></div></div>
+    <a class="lw-series" href={url(gardenPath(locale,`series/${journey.id}`))}><div class="lw-series-spine" aria-hidden="true"><span> LUVICH / 02 </span><strong>Entre<br/>les lignes</strong><span>✳</span></div><div class="lw-series-copy"><span class="g-eyebrow">{count?`${count} ${vi?'bài viết':'articles'}`:vi?'Đang chuẩn bị':'In preparation'}</span><h3>{journey[locale]}</h3><p>{vi?journey.viDesc:journey.enDesc}</p><span class="lw-link">{vi?'Mở hành trình':'Open the journey'} ↗</span></div></a>
+  </section>
+  <section id="lw-reading" class="g-section lw-section" aria-labelledby="lw-reading-title"><div class="g-section-head"><div><span class="g-section-index">02 / {vi?'PHÒNG ĐỌC':'READING ROOM'}</span><h2 id="lw-reading-title">{vi?'Một câu, hai ngôn ngữ':'One passage, two languages'}</h2></div></div>
+    <div class="lw-reader" data-literature-reader>
+      <div class="lw-reader-head"><span class="lw-kicker">LUVICH / READING STUDY 001</span><p>{vi?'Đoạn văn minh họa tự soạn, không phải trích dẫn hay bài viết đã xuất bản.':'Original sample written for this reading demo, not a quotation or a published article.'}</p></div>
+      <fieldset class="lw-controls" disabled data-lw-controls><legend class="lw-sr">{vi?'Tùy chọn đọc':'Reading options'}</legend><div class="lw-modes" role="group" aria-label={vi?'Ngôn ngữ đoạn văn':'Passage language'}><button type="button" data-lw-mode="vi" aria-pressed="false">VI</button><button type="button" data-lw-mode="fr" aria-pressed="false">FR</button><button type="button" data-lw-mode="both" aria-pressed="true">{vi?'Song ngữ':'Parallel'}</button></div><div class="lw-size"><label for="lw-font-size">{vi?'Cỡ chữ':'Text size'}</label><input id="lw-font-size" type="range" min="16" max="28" value="20" step="2"/><output for="lw-font-size" data-lw-size>20</output></div></fieldset>
+      <div class="lw-passages" data-lw-passages data-mode="both"><div lang="fr" data-lw-passage="fr"><span>FRANÇAIS</span><p>À la tombée du jour, la pluie dessinait de petits chemins sur la vitre. Elle ouvrit son livre, et le bruit de la ville sembla s'éloigner.</p></div><div lang="vi" data-lw-passage="vi"><span>TIẾNG VIỆT</span><p>Khi chiều buông, mưa vẽ những lối nhỏ trên ô kính. Cô mở sách, và tiếng ồn của thành phố dường như lùi xa.</p></div></div>
+      <details class="lw-note"><summary>{vi?'Ghi chú dịch thuật':'Translation note'}</summary><p>{vi?'“À la tombée du jour” chỉ thời điểm ngày chuyển sang tối. “Khi chiều buông” ưu tiên nhịp điệu và sắc thái văn chương thay vì dịch sát từng từ.':'“À la tombée du jour” describes the transition from daylight into evening. The Vietnamese “Khi chiều buông” prioritizes rhythm and literary tone over a word-for-word rendering.'}</p></details>
+    </div>
+  </section>
+</div>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-literature-reader]')) {
+    const controls=root.querySelector<HTMLFieldSetElement>('[data-lw-controls]');
+    const passages=root.querySelector<HTMLElement>('[data-lw-passages]');
+    const size=root.querySelector<HTMLInputElement>('#lw-font-size');
+    const output=root.querySelector<HTMLOutputElement>('[data-lw-size]');
+    if (!controls || !passages || !size || !output) continue;
+    const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lw-mode]'));
+    const panes=Array.from(root.querySelectorAll<HTMLElement>('[data-lw-passage]'));
+    const mode=(value:string)=>{
+      if (!['vi','fr','both'].includes(value)) return;
+      passages.dataset.mode=value;
+      for (const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.lwMode===value));
+      for (const pane of panes) pane.hidden=value!=='both'&&pane.dataset.lwPassage!==value;
+    };
+    const sync=()=>{passages.style.setProperty('--lw-reading-size',`${size.valueAsNumber}px`);output.value=size.value;};
+    for (const b of buttons) b.addEventListener('click',()=>mode(b.dataset.lwMode??'both'));
+    size.addEventListener('input',sync);controls.disabled=false;mode('both');sync();
+  }
+</script>

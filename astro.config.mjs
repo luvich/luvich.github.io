@@ -1,4 +1,5 @@
 import sitemap from "@astrojs/sitemap";
+import { isIndexableUrl } from "./src/lib/production-policy.mjs";
 import svelte from "@astrojs/svelte";
 import tailwind from "@astrojs/tailwind";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
@@ -7,6 +8,7 @@ import swup from "@swup/astro";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import { defineConfig } from "astro/config";
+import luvichDeveloperHub from "./src/dev/integration.mjs";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
@@ -25,6 +27,10 @@ import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { HintComponent } from "./src/plugins/rehype-component-hint.mjs";
 import mdx from "@astrojs/mdx";
+import { remarkLuvichMath, luvichMathComponents } from "./src/plugins/luvich-math.mjs";
+import { remarkLuvichLiterature, rehypeLuvichLiterature } from "./src/plugins/luvich-literature.mjs";
+
+import { remarkLuvichEmbeds, rehypeLuvichEmbeds } from "./src/plugins/luvich-embeds.mjs";
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +38,7 @@ export default defineConfig({
 	base: "/",
 	trailingSlash: "always",
 	integrations: [
+		luvichDeveloperHub(),
 		tailwind({
 			nesting: true,
 		}),
@@ -103,7 +110,7 @@ export default defineConfig({
 		}),
 		svelte(),
 		mdx(),
-		sitemap(),
+		sitemap({ filter: isIndexableUrl }),
 	],
 	markdown: {
 		remarkPlugins: [
@@ -114,14 +121,20 @@ export default defineConfig({
 			remarkDirective,
 			remarkSectionize,
 			parseDirectiveNode,
+			remarkLuvichMath,
+			remarkLuvichLiterature,
+			remarkLuvichEmbeds,
 		],
 		rehypePlugins: [
 			rehypeKatex,
 			rehypeSlug,
+			rehypeLuvichLiterature,
+			rehypeLuvichEmbeds,
 			[
 				rehypeComponents,
 				{
 					components: {
+						...luvichMathComponents,
 						github: GithubCardComponent,
 						hint: (x, y) => HintComponent(x, y),
 						note: (x, y) => AdmonitionComponent(x, y, "note"),

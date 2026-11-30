@@ -1,0 +1,7 @@
+---
+import GardenSection from '../../components/garden/GardenSection.astro';
+import { sections } from '../../utils/garden-catalog';
+export function getStaticPaths() { return sections.map(section=>({params:{section}})); }
+const {section} = Astro.params;
+---
+<GardenSection locale="vi" section={section!} />

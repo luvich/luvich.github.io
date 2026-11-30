@@ -10,6 +10,10 @@ const postsCollection = defineCollection({
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),
 		category: z.string().optional().nullable().default(""),
+		world: z.enum(["mathematics", "literature", "research", "playground"]).optional(),
+		series: z.string().min(1).optional(),
+		seriesOrder: z.number().int().positive().optional(),
+		archived: z.boolean().optional().default(false),
 		lang: z.string().optional().default(""),
 		// Shared stable ID for reviewed translations; optional for existing posts.
 		translationKey: z.string().min(1).optional(),

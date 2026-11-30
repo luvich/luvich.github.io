@@ -1,0 +1,156 @@
+---
+import EmbedResize from "./EmbedResize.astro";
+import "../../styles/luvich-embeds.css";
+import path from 'node:path';
+import { socialCover } from '../../utils/social-cover';
+import type { CollectionEntry } from 'astro:content';
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import ImageWrapper from '../misc/ImageWrapper.astro';
+import { getSortedPostsList } from '../../utils/content-utils';
+import { getPostUrlBySlug, getGardenPostUrl, getDir, url } from '../../utils/url-utils';
+import { gardenPath, isArchived, postWorld, series } from '../../utils/garden-catalog';
+import { orderedChapters, readingKey, relatedPosts } from '../../utils/reading-navigation';
+import { postLocale, type GardenLocale } from '../../i18n/garden';
+import { licenseConfig, profileConfig } from '../../config';
+import 'katex/dist/katex.css';
+import '@fontsource/lora/400.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../../styles/garden-reader.css';
+import '../../styles/luvich-math.css';
+import '../../styles/luvich-literature.css';
+interface Props { locale: GardenLocale; entry: CollectionEntry<'posts'> }
+const {locale,entry}=Astro.props;
+const vi=locale==='vi';
+const c=vi?{archive:'Kho lưu trữ',original:'Bản gốc · bình luận',contents:'Mục lục',focus:'Đọc tập trung',exit:'Thoát tập trung',size:'Cỡ chữ',progress:'Vị trí đọc',minutes:'phút đọc (ước tính)',back:'Quay lại',end:'Cuối bài',top:'Về đầu bài',untranslated:'Chưa có bản dịch phù hợp. Nội dung giữ nguyên ngôn ngữ gốc.',saved:'Đã đọc',mark:'Đánh dấu đã đọc',failed:'Không lưu được trên thiết bị này.',archived:'Ghi chép lưu trữ'}:{archive:'Archive',original:'Original · comments',contents:'Contents',focus:'Focus reading',exit:'Exit focus',size:'Text size',progress:'Reading position',minutes:'min read (estimate)',back:'Back',end:'End of article',top:'Back to top',untranslated:'No matching translation yet. The article is shown in its original language.',saved:'Read',mark:'Mark as read',failed:'Could not save on this device.',archived:'Archived note'};
+const {Content,headings,remarkPluginFrontmatter}=await entry.render();
+const [minD,maxD]=entry.data.tocDepth ?? [2,3];
+const toc=entry.data.toc===false?[]:headings.filter(h=>h.depth>=minD&&h.depth<=maxD);
+const all=(await getSortedPostsList()).filter(p=>!p.data.draft);
+const language=postLocale(entry.data.lang);
+const translations=Object.fromEntries((['vi','en'] as const).map(l=>{
+ const match=language.split('-')[0]===l?entry:entry.data.translationKey?all.find(p=>p.data.translationKey===entry.data.translationKey&&postLocale(p.data.lang).split('-')[0]===l):undefined;
+ return [l,`read/${match?.slug??entry.slug}`];
+}));
+const selected=series.find(s=>s.id===entry.data.series);
+const archived=isArchived(entry);
+const world=postWorld(entry);
+const worldNames=vi?{mathematics:'Toán học',literature:'Văn học',research:'Nghiên cứu',playground:'Bên lề'}:{mathematics:'Mathematics',literature:'Literature',research:'Research',playground:'Playground'};
+const worldTitle=world?worldNames[world]:undefined;
+const section=archived?'archive':selected?`series/${selected.id}`:world??'archive';
+const sectionTitle=archived?c.archive:selected?selected[locale]:worldTitle??c.archive;
+const original=getPostUrlBySlug(entry.slug);
+const canonical=new URL(original,Astro.site??Astro.url).href;
+const socialImage=await socialCover(entry.data.image,entry.id);
+const key=readingKey(entry);
+const chapters=selected&&!archived?orderedChapters(all.filter(p=>!isArchived(p)&&p.data.series===selected.id),locale):[];
+const chapterIndex=chapters.findIndex(([id])=>id===key);
+const previous=chapterIndex>0?chapters[chapterIndex-1]:undefined;
+const next=chapterIndex>=0?chapters[chapterIndex+1]:undefined;
+const related=relatedPosts(entry,all.filter(p=>isArchived(p)===archived&&(world?postWorld(p)===world:!!entry.data.category&&p.data.category===entry.data.category)),locale,[previous?.[0],next?.[0]].filter((v):v is string=>!!v));
+const nav=vi?{journey:'Hành trình đọc',previous:'Bài trước',next:'Bài tiếp theo',related:'Đọc thêm',resume:'Tiếp tục đọc',dismiss:'Bỏ qua',position:'Vị trí đã lưu',chapter:'Bài',archive:'Ghi chép lưu trữ'}:{journey:'Reading journey',previous:'Previous article',next:'Next article',related:'Further reading',resume:'Resume reading',dismiss:'Dismiss',position:'Saved position',chapter:'Article',archive:'Archived notes'};
+const date=new Intl.DateTimeFormat(locale,{dateStyle:'long',timeZone:'UTC'}).format(entry.data.published);
+---
+<GardenLayout locale={locale} section={`read/${entry.slug}`} languageSections={translations} pageTitle={entry.data.title} description={entry.data.description} canonical={canonical} socialImage={socialImage} article>
+ <div class="gr" data-reader data-focus={c.focus} data-exit={c.exit} data-mark={c.mark} data-saved={c.saved} data-failed={c.failed} data-series={selected&&!archived?selected.id:undefined} data-key={key} data-slug={entry.slug}>
+  <nav class="gr-crumb" aria-label={c.back}><a href={url(gardenPath(locale))}>luvich</a><span aria-hidden="true">/</span><a href={url(gardenPath(locale,section))}>{sectionTitle}</a></nav>
+  <header class="gr-hero" id="reader-top">
+   <div class="gr-kicker">{archived?c.archived:selected?selected[locale]:worldTitle||entry.data.category||(vi?'Ghi chép':'Journal')}</div>
+   <h1 lang={language}>{entry.data.title}</h1>
+   {entry.data.description&&<p lang={language}>{entry.data.description}</p>}
+   <div class="gr-meta"><span>{profileConfig.name}</span><time datetime={entry.data.published.toISOString()}>{date}</time>{Number(remarkPluginFrontmatter.minutes)>0&&<span>{remarkPluginFrontmatter.minutes} {c.minutes}</span>}{language.split('-')[0]!==locale&&<span lang={language}>{language.toUpperCase()}</span>}</div>
+   {language.split('-')[0]!==locale&&<p class="gr-language-note">{c.untranslated}</p>}
+  </header>
+  {entry.data.image&&<ImageWrapper src={entry.data.image} basePath={path.join('content/posts/',getDir(entry.id))} class="gr-cover"/>}
+  <div class="gr-resume" data-reader-resume hidden><div><span class="gr-kicker">{nav.position}</span><strong data-resume-percent></strong></div><div><button type="button" data-resume-go>{nav.resume} ↓</button><button type="button" data-resume-dismiss>{nav.dismiss}</button></div></div>
+  <div class="gr-toolbar" data-reader-controls hidden>
+   <div class="gr-tools"><button type="button" data-reader-focus aria-pressed="false">{c.focus}</button><label><span>{c.size}</span><select data-reader-size><option value="17">17</option><option value="19">19</option><option value="21">21</option><option value="23">23</option></select></label><span data-reader-percent aria-hidden="true">0%</span></div>
+   <progress max="100" value="0" aria-label={c.progress}></progress>
+  </div>
+  <div class:list={['gr-grid',toc.length===0&&'gr-no-toc']}>
+   {toc.length>0&&<aside class="gr-toc"><details open><summary>{c.contents}</summary><nav aria-label={c.contents}><ol>{toc.map(h=><li data-depth={h.depth}><a href={`#${h.slug}`}>{h.text.replace(/\s*#\s*$/, '')}</a></li>)}</ol></nav></details></aside>}
+   <article class="gr-article" lang={language}>
+    <div class="gr-prose" data-reader-body><Content/></div>
+    <footer class="gr-end"><span class="gr-kicker">{c.end}</span>{licenseConfig.enable&&<p>{profileConfig.name} · <a href={licenseConfig.url}>{licenseConfig.name}</a></p>}<div class="gr-end-actions"><a class="g-btn" href={url(gardenPath(locale,section))}>{sectionTitle} ↗</a>{selected&&!archived&&<button type="button" data-reader-mark hidden aria-pressed="false">{c.mark}</button>}<a href={original}>{c.original} ↗</a><a href="#reader-top">{c.top} ↑</a></div><p data-reader-status role="status" hidden></p></footer>
+    {(previous||next)&&<nav class="gr-journey" aria-label={nav.journey}><div class="gr-journey-head"><span class="gr-kicker">{nav.journey}</span><a href={url(gardenPath(locale,section))}>{nav.chapter} {chapterIndex+1} / {chapters.length} ↗</a></div><div class="gr-neighbors">{previous?<a href={getGardenPostUrl(previous[1].slug,locale)} hreflang={postLocale(previous[1].data.lang)} rel="prev"><span>← {nav.previous}</span><strong lang={postLocale(previous[1].data.lang)}>{previous[1].data.title}</strong></a>:<span aria-hidden="true"></span>}{next&&<a href={getGardenPostUrl(next[1].slug,locale)} hreflang={postLocale(next[1].data.lang)} rel="next"><span>{nav.next} →</span><strong lang={postLocale(next[1].data.lang)}>{next[1].data.title}</strong></a>}</div></nav>}
+    {related.length>0&&<section class="gr-related"><h2>{nav.related}</h2>{archived&&<p>{nav.archive}</p>}<ul>{related.map(p=><li><a href={getGardenPostUrl(p.slug,locale)} hreflang={postLocale(p.data.lang)}><span lang={postLocale(p.data.lang)}>{p.data.title}</span><span aria-hidden="true">↗</span></a></li>)}</ul></section>}
+   </article>
+  </div>
+ </div>
+<EmbedResize />
+</GardenLayout>
+<script>
+ import { isResumable, parsePosition, positionKey } from '../../utils/reading-navigation';
+ const root=document.querySelector<HTMLElement>('[data-reader]');
+ if(root){
+  const controls=root.querySelector<HTMLElement>('[data-reader-controls]')!;
+  const focus=root.querySelector<HTMLButtonElement>('[data-reader-focus]')!;
+  const size=root.querySelector<HTMLSelectElement>('[data-reader-size]')!;
+  const body=root.querySelector<HTMLElement>('[data-reader-body]')!;
+  const meter=controls.querySelector<HTMLProgressElement>('progress')!;
+  const percent=controls.querySelector<HTMLElement>('[data-reader-percent]')!;
+  const status=root.querySelector<HTMLElement>('[data-reader-status]')!;
+  const mark=root.querySelector<HTMLButtonElement>('[data-reader-mark]');
+  function report(){status.hidden=false;status.textContent=root!.dataset.failed??'';}
+  try{const saved=localStorage.getItem('luvich:reader:size');if(saved&&['17','19','21','23'].includes(saved))size.value=saved;else size.value='19';}catch{size.value='19';}
+  function applySize(){root!.style.setProperty('--gr-size',`${size.value}px`);}
+  applySize();size.addEventListener('change',()=>{applySize();try{localStorage.setItem('luvich:reader:size',size.value);}catch{report();}});
+  focus.addEventListener('click',()=>{const on=document.documentElement.toggleAttribute('data-reader-focus');focus.setAttribute('aria-pressed',String(on));focus.textContent=(on?root!.dataset.exit:root!.dataset.focus)??'';});
+  body.addEventListener('click',async e=>{
+   const target=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button.copy-btn'):null;
+   if(!target)return;
+   const code=target.closest('pre')?.querySelector('code');if(!code)return;
+   const lines=[...code.querySelectorAll('.code:not(summary *)')];
+   try{await navigator.clipboard.writeText(lines.length?lines.map(line=>line.textContent??'').join('\n'):code.textContent??'');target.classList.add('success');setTimeout(()=>target.classList.remove('success'),1200);}catch{report();}
+  });
+  // Resume is explicit; never hijack hash links or browser history restoration.
+  const resume=root.querySelector<HTMLElement>('[data-reader-resume]')!;
+  const go=resume.querySelector<HTMLButtonElement>('[data-resume-go]')!;
+  const dismiss=resume.querySelector<HTMLButtonElement>('[data-resume-dismiss]')!;
+  const positionStorage=positionKey(root.dataset.slug??'');
+  let stored=null as ReturnType<typeof parsePosition>;
+  try{stored=parsePosition(localStorage.getItem(positionStorage));}catch{/* reading still works */}
+  if(isResumable(stored)&&!location.hash){resume.hidden=false;resume.querySelector<HTMLElement>('[data-resume-percent]')!.textContent=`${Math.round(stored.fraction*100)}%`;}
+  const readerOffset=()=>controls.getBoundingClientRect().height+20;
+  const distance=()=>Math.max(1,body.getBoundingClientRect().height-window.innerHeight+readerOffset());
+  const fraction=()=>Math.max(0,Math.min(1,(readerOffset()-body.getBoundingClientRect().top)/distance()));
+  let lastScroll=window.scrollY,dirty=false,saveTimer:ReturnType<typeof setTimeout>|undefined;
+  function savePosition(){if(!dirty)return;dirty=false;const f=fraction();if(f<.05)return;try{localStorage.setItem(positionStorage,JSON.stringify({fraction:f,updated:Date.now()}));}catch{/* optional feature */}}
+  function trackPosition(){if(Math.abs(window.scrollY-lastScroll)<1)return;lastScroll=window.scrollY;if(body.getBoundingClientRect().top>readerOffset()||fraction()<.05)return;dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(savePosition,250);}
+  window.addEventListener('scroll',trackPosition,{passive:true});
+  window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);savePosition();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)savePosition();});
+  go.addEventListener('click',()=>{if(!stored)return;const f=stored.fraction;resume.hidden=true;requestAnimationFrame(()=>{const top=window.scrollY+body.getBoundingClientRect().top-readerOffset()+f*distance();window.scrollTo({top,behavior:'instant'});});});
+  dismiss.addEventListener('click',()=>{resume.hidden=true;});
+  let queued=false;
+  function measure(){queued=false;root!.style.setProperty("--gr-anchor-offset",`${Math.ceil(readerOffset()+12)}px`);const value=Math.round(fraction()*100);meter.value=value;percent.textContent=`${value}%`;}
+  function schedule(){if(!queued){queued=true;requestAnimationFrame(measure);}}
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);const readerObserver=new ResizeObserver(schedule);readerObserver.observe(body);readerObserver.observe(controls);controls.hidden=false;measure();
+  function alignHash(){
+   let id:string;try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
+   const heading=document.getElementById(id);
+   if(!heading||!body.contains(heading))return;
+   // Recompute after closing mobile TOC; native hash navigation keeps history intact.
+   measure();heading.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  for(const a of root.querySelectorAll<HTMLAnchorElement>('.gr-toc a')){
+   a.addEventListener('click',()=>{
+    if(matchMedia('(max-width: 800px)').matches)a.closest('details')?.removeAttribute('open');
+    requestAnimationFrame(alignHash);
+   });
+  }
+  window.addEventListener('hashchange',()=>requestAnimationFrame(alignHash));
+  if(matchMedia('(max-width: 800px)').matches)root.querySelector('.gr-toc details')?.removeAttribute('open');
+  const tocLinks=[...root.querySelectorAll<HTMLAnchorElement>('.gr-toc a')];
+  const tocTargets=tocLinks.map(a=>({a,heading:document.getElementById(decodeURIComponent(a.hash.slice(1)))})).filter(item=>item.heading!==null);
+  let tocQueued=false;
+  function updateToc(){tocQueued=false;let active:HTMLAnchorElement|undefined;for(const item of tocTargets){if(item.heading!.getBoundingClientRect().top<=readerOffset()+24)active=item.a;else break;}for(const a of tocLinks){if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}}
+  function scheduleToc(){if(!tocQueued){tocQueued=true;requestAnimationFrame(updateToc);}}
+  window.addEventListener('scroll',scheduleToc,{passive:true});window.addEventListener('resize',scheduleToc);new ResizeObserver(scheduleToc).observe(body);scheduleToc();
+  if(mark&&root.dataset.series&&root.dataset.key){const storageKey='luvich:series:v1:'+root.dataset.series;const key=root.dataset.key;let done=new Set<string>();
+   function load(){const raw:unknown=JSON.parse(localStorage.getItem(storageKey)??'[]');done=new Set(Array.isArray(raw)?raw.filter((v):v is string=>typeof v==='string'):[]);}
+   function sync(){mark!.setAttribute('aria-pressed',String(done.has(key)));mark!.textContent=(done.has(key)?root!.dataset.saved:root!.dataset.mark)??'';}
+   try{load();mark.hidden=false;sync();}catch{report();}
+   mark.addEventListener('click',()=>{try{load();if(done.has(key))done.delete(key);else done.add(key);localStorage.setItem(storageKey,JSON.stringify([...done]));sync();}catch{report();}});
+  }
+ }
+</script>

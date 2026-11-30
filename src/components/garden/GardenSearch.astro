@@ -1,0 +1,128 @@
+---
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import { gardenCopy, postLocale, type GardenLocale } from '../../i18n/garden';
+import { gardenPath, isArchived, postWorld, series, worlds, type World } from '../../utils/garden-catalog';
+import { getSortedPostsList } from '../../utils/content-utils';
+import { getGardenPostUrl, url } from '../../utils/url-utils';
+import { publicSearchPosts, type SearchEntry } from '../../utils/garden-search';
+interface Props {locale: GardenLocale}
+const {locale}=Astro.props;
+const vi=locale==='vi', c=gardenCopy[locale];
+const names:Record<World,string>={mathematics:c.math,literature:c.lit,research:c.research,playground:c.play};
+const worldKeys:Record<World,string>={mathematics:'toán học mathematics math',literature:'văn học literature',research:'nghiên cứu research',playground:'bên lề playground game'};
+const descriptions:Record<World,string>={mathematics:c.mathDesc,literature:c.litDesc,research:c.researchDesc,playground:c.playDesc};
+const labels={article:vi?'Bài viết':'Article',series:'Series',world:vi?'Chuyên mục':'Section',lab:'Lab'};
+const entries:SearchEntry[]=[];
+for(const p of publicSearchPosts(await getSortedPostsList())) {
+  const w=postWorld(p), language=postLocale(p.data.lang);
+  const journey=series.find(s=>s.id===p.data.series);
+  entries.push({title:p.data.title,description:p.data.description||'',keywords:[p.data.category,...(p.data.tags||[]),w?worldKeys[w]:'',journey?.vi,journey?.en,isArchived(p)?'archive lưu trữ':''].filter(Boolean).join(' '),href:getGardenPostUrl(p.slug,locale),kind:'article',lang:language,label:[labels.article,w?names[w]:'',isArchived(p)?(vi?'Lưu trữ':'Archived'):'',language.toUpperCase()].filter(Boolean).join(' · ')});
+}
+for(const s of series) entries.push({title:s[locale],description:vi?s.viDesc:s.enDesc,keywords:`${s.vi} ${s.en} ${s.viDesc} ${s.enDesc} ${worldKeys[s.world]}`,href:url(gardenPath(locale,`series/${s.id}`)),kind:'series',lang:locale,label:`Series · ${names[s.world]}`});
+for(const w of worlds) entries.push({title:names[w],description:descriptions[w],keywords:worldKeys[w],href:url(gardenPath(locale,w)),kind:'world',lang:locale,label:labels.world});
+entries.push({title:vi?'Kho lưu trữ':'Archive',description:vi?'Những ghi chép từ phiên bản trước.':'Earlier writings.',keywords:'kho bài viết archive lưu trữ',href:url(gardenPath(locale,'archive')),kind:'world',lang:locale,label:labels.world});
+const labs=[
+ ['tensor','Chơi với tensor','Play with tensors','tensor slice lát cắt 3D'],
+ ['determinant','Khi diện tích biến mất','When area disappears','determinant định thức rank hạng diện tích'],
+ ['matrix-completion','Một ô chưa biết','A missing entry','matrix completion khôi phục ma trận dữ liệu rank'],
+ ['lights-out','Tắt những vì sao','Switch off the stars','lights out game puzzle câu đố'],
+ ['linear-transform','Biến đổi tuyến tính','Linear transformation','matrix ma trận shear reflection ánh xạ'],
+ ['quadratic','Hàm bậc hai','Quadratic function','parabola parabol nghiệm biệt thức'],
+ ['chart','Biểu đồ tương tác','Interactive chart','scatter line bar dữ liệu biểu đồ'],
+ ['geometry-3d','Bóng của một vector','Shadow of a vector','projection hình chiếu vector 3D geometry'],
+ ['figure','Hình có chú thích','Annotated figure','hotspots hình ảnh'],
+ ['image-compare','So sánh hình ảnh','Image comparison','before after trước sau shear'],
+];
+for(const [id,v,e,k] of labs) entries.push({title:vi?v:e,description:vi?'Thử nghiệm tương tác Luvich Lab.':'An interactive Luvich Lab experiment.',keywords:`${v} ${e} ${k}`,href:url(`/lab-embed/${locale}/${id}/`),kind:'lab',lang:locale,label:'Luvich Lab'});
+const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một bài viết, một hành trình hay một thử nghiệm để bắt đầu.',placeholder:'Ví dụ: tensor, định thức, văn học…',all:'Tất cả',query:'Từ khóa',filter:'Loại nội dung',language:'Ngôn ngữ bài viết',clear:'Xóa',results:'kết quả',empty:'Chưa tìm thấy kết quả. Thử từ khóa khác hoặc bỏ bộ lọc.',note:'Tìm theo tiêu đề, mô tả, chủ đề và thẻ. Bản nháp không xuất hiện.',nojs:'Bật JavaScript để tìm kiếm và lọc; bạn vẫn có thể mở các liên kết bên dưới.'}:{title:'What are you curious about?',intro:'Find an article, a journey or an experiment to get started.',placeholder:'Try tensor, determinant, literature…',all:'All',query:'Search query',filter:'Content type',language:'Article language',clear:'Clear',results:'results',empty:'No results. Try a different search or clear your filters.',note:'Search titles, descriptions, topics and tags. Drafts are excluded.',nojs:'Enable JavaScript for search and filtering; the links below still work.'};
+---
+<GardenLayout locale={locale} section="search" pageTitle={vi?'Tìm kiếm':'Search'}>
+  <section class="gs-page" data-garden-search data-results={copy.results}>
+    <header class="gs-intro"><span class="g-eyebrow">LUVICH / DISCOVER</span><h1>{copy.title}</h1><p>{copy.intro}</p></header>
+    <div class="gs-panel" data-pagefind-ignore>
+      <div class="gs-field"><label for="gs-query">{copy.query}</label><div class="gs-input"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="gs-query" type="search" placeholder={copy.placeholder} autocomplete="off" maxlength="200"/><button type="button" data-gs-clear>{copy.clear}</button></div></div>
+      <div class="gs-filters"><div class="gs-field"><label for="gs-kind">{copy.filter}</label><select id="gs-kind"><option value="all">{copy.all}</option>{Object.entries(labels).map(([value,label])=><option value={value}>{label}</option>)}</select></div><div class="gs-field"><label for="gs-lang">{copy.language}</label><select id="gs-lang"><option value="all">{copy.all}</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div></div>
+      <p class="gs-note">{copy.note}</p>
+      <p class="gs-count" data-gs-count role="status" aria-live="polite">{entries.length} {copy.results}</p>
+      <noscript><p>{copy.nojs}</p></noscript>
+      <p class="gs-empty" data-gs-empty hidden>{copy.empty}</p>
+      <ul class="gs-list" data-gs-list>
+        {entries.map(entry=><li data-gs-entry data-title={entry.title} data-description={entry.description} data-keywords={entry.keywords} data-kind={entry.kind} data-lang={entry.lang}><a href={entry.href}><span class="gs-icon" aria-hidden="true">{entry.kind==='article'?'≡':entry.kind==='series'?'▤':entry.kind==='lab'?'✳':'◇'}</span><span class="gs-copy"><span class="gs-meta">{entry.label}</span><strong lang={entry.lang}>{entry.title}</strong>{entry.description&&<span class="gs-desc">{entry.description}</span>}</span><span aria-hidden="true">↗</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+</GardenLayout>
+<style>
+.gs-page{max-width:880px;margin:0 auto;padding:clamp(2rem,6vw,5rem) 0 5rem;min-height:75vh}.gs-intro h1{font:500 clamp(2rem,5vw,3.8rem)/1.15 var(--g-display);letter-spacing:-.04em;margin:.6rem 0}.gs-intro p{color:var(--g-muted);margin:0 0 2rem}.gs-panel{background:var(--g-panel);border:1px solid var(--g-line);border-radius:24px;padding:clamp(1rem,3vw,2rem);box-shadow:0 18px 50px #132e2010}.gs-field{display:grid;gap:.4rem;min-width:0}.gs-field label{font-size:.8rem;font-weight:600;color:var(--g-muted)}.gs-input{display:flex;align-items:center;gap:.7rem;border:1px solid var(--g-line);border-radius:14px;padding:.55rem .75rem;background:var(--g-paper);color:var(--g-ink)}.gs-input:focus-within{border-color:var(--g-leaf)}.gs-input svg{flex:none}.gs-input input{min-width:0;flex:1;background:transparent;border:0;color:inherit;font-size:1rem;padding:.45rem 0}.gs-input button,.gs-field select{font:inherit;color:var(--g-ink);background:var(--g-panel);border:1px solid var(--g-line);border-radius:10px;padding:.55rem;min-height:42px}.gs-input button{flex:none;font-size:.8rem}.gs-filters{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}.gs-note,.gs-count,.gs-desc{font-size:.83rem;color:var(--g-muted)}.gs-count{font-weight:600;margin-top:1.5rem}.gs-list{list-style:none;margin:0;padding:0}.gs-list li{border-top:1px solid var(--g-line)}.gs-list li[hidden],.gs-empty[hidden]{display:none!important}.gs-list a{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:.8rem;padding:1rem .3rem;border-radius:8px}.gs-list a:hover{background:var(--g-paper)}.gs-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--g-paper);color:var(--g-leaf);font-size:1.25rem}.gs-copy{display:grid;gap:.2rem;overflow-wrap:anywhere}.gs-meta{font-size:.72rem;color:var(--g-leaf);font-weight:600}.gs-copy strong{font:600 1.1rem/1.45 var(--g-display)}.gs-empty{padding:1.3rem 0;color:var(--g-muted)}@media(max-width:480px){.gs-filters{gap:.5rem}.gs-list a{grid-template-columns:30px minmax(0,1fr) auto;gap:.5rem}.gs-icon{width:28px;height:28px}.gs-panel{border-radius:16px}}
+/* Phase 8.2 — touch-friendly filters and no cramped selects on phones. */
+@media(max-width:600px){
+ .gs-page{min-width:0;padding-block:1.75rem 3rem}
+ .gs-intro h1{overflow-wrap:anywhere}
+ .gs-panel{padding:.85rem}
+ .gs-filters{grid-template-columns:minmax(0,1fr);gap:.75rem}
+ .gs-field select{width:100%;min-width:0;min-height:44px;font-size:16px}
+ .gs-input{gap:.45rem;padding:.35rem .55rem}
+ .gs-input input{font-size:16px;width:0;min-height:44px}
+ .gs-input button{min-width:44px;min-height:44px}
+ .gs-list a{min-width:0}
+}
+</style>
+<script>
+ import {searchScore} from '../../utils/garden-search';
+ const root=document.querySelector<HTMLElement>('[data-garden-search]');
+ if(root){
+  const input=root.querySelector<HTMLInputElement>('#gs-query')!;
+  const kind=root.querySelector<HTMLSelectElement>('#gs-kind')!;
+  const lang=root.querySelector<HTMLSelectElement>('#gs-lang')!;
+  const list=root.querySelector<HTMLUListElement>('[data-gs-list]')!;
+  const count=root.querySelector<HTMLElement>('[data-gs-count]')!;
+  const empty=root.querySelector<HTMLElement>('[data-gs-empty]')!;
+  const items=Array.from(list.querySelectorAll<HTMLLIElement>('[data-gs-entry]'));
+  const readUrl=()=>{
+    const params=new URLSearchParams(location.search);
+    input.value=(params.get('q')||'').slice(0,200);
+    kind.value=Array.from(kind.options).some(o=>o.value===params.get('kind'))?params.get('kind')!:'all';
+    lang.value=Array.from(lang.options).some(o=>o.value===params.get('lang'))?params.get('lang')!:'all';
+  };
+  let lastState='';
+  let urlTimer:number|undefined;
+  const syncUrl=()=>{
+    const next=new URL(location.href);
+    for(const [key,value] of [['q',input.value.trim()],['kind',kind.value==='all'?'':kind.value],['lang',lang.value==='all'?'':lang.value]]){
+      if(value)next.searchParams.set(key,value);else next.searchParams.delete(key);
+    }
+    // Safari may throttle history updates. Search results must not depend on them.
+    if(next.href!==location.href){try{history.replaceState(history.state,'',next);}catch{/* URL sync is best effort */}}
+  };
+  const update=(writeUrl=true)=>{
+    const query=input.value, filter=kind.value, language=lang.value;
+    const state=JSON.stringify([query,filter,language]);
+    if(state!==lastState){
+      const ranked=items.map((el,i)=>({el,i,score:searchScore({title:el.dataset.title||'',description:el.dataset.description||'',keywords:el.dataset.keywords||''},query)})).sort((a,b)=>b.score-a.score||a.i-b.i);
+      const ordered=document.createDocumentFragment();
+      let shown=0;
+      for(const {el,score} of ranked){
+        const visible=score>=0&&(filter==='all'||el.dataset.kind===filter)&&(language==='all'||el.dataset.kind!=='article'||el.dataset.lang?.split('-')[0]===language);
+        el.hidden=!visible;if(visible)shown++;ordered.append(el);
+      }
+      list.append(ordered);
+      count.textContent=`${shown} ${root.dataset.results}`;empty.hidden=shown!==0;
+      lastState=state;
+    }
+    if(writeUrl){window.clearTimeout(urlTimer);urlTimer=window.setTimeout(syncUrl,350);}
+  };
+  const onEdit=()=>update();
+  readUrl();
+  // Safari's search clear/submit, IME completion and restored form values can
+  // arrive separately from the usual input event. Render from the live controls.
+  for(const event of ['input','search','change','keyup','compositionend'])input.addEventListener(event,onEdit);
+  kind.addEventListener('change',onEdit);lang.addEventListener('change',onEdit);
+  root.querySelector('[data-gs-clear]')?.addEventListener('click',()=>{input.value='';kind.value='all';lang.value='all';update();input.focus();});
+  window.addEventListener('pageshow',()=>{update();requestAnimationFrame(onEdit);});
+  window.addEventListener('focus',onEdit);
+  window.addEventListener('popstate',()=>{window.clearTimeout(urlTimer);readUrl();update(false);});
+  // Save the query before following a result, so Back can restore it.
+  list.addEventListener('click',()=>{window.clearTimeout(urlTimer);syncUrl();});
+  update(false);
+ }
+</script>

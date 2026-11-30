@@ -1,0 +1,14 @@
+---
+import GardenLayout from '../../layouts/GardenLayout.astro';
+import { Content } from '../../components/garden/fixtures/math-preview.md';
+import 'katex/dist/katex.css';
+import '@fontsource/lora/400.css';
+import '../../styles/garden-reader.css';
+import '../../styles/luvich-math.css';
+---
+<GardenLayout locale="vi" pageTitle="Bản kiểm thử trình bày toán học">
+  <div class="gr">
+    <header class="gr-hero"><div class="gr-kicker">LUVICH STUDIO / PREVIEW 002</div><h1>Trình bày toán học</h1><p>Bản kiểm thử kỹ thuật. Không phải bài viết đã xuất bản.</p></header>
+    <div class="gr-grid gr-no-toc"><article class="gr-article" lang="vi"><div class="gr-prose"><Content /></div></article></div>
+  </div>
+</GardenLayout>
