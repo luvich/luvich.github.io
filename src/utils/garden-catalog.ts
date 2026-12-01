@@ -23,9 +23,13 @@ const oldSlugs = new Set([
   'literatures/dich/le-peril-bleu/le-peril-bleu',
   'literatures/dich/le-peril-bleu/le-peril-bleu-preliminaire',
 ]);
-export type GardenPost = {slug:string; data:{draft?:boolean; archived?:boolean; world?:World; series?:string}};
+export type GardenPost = {slug:string; data:{draft?:boolean; archived?:boolean; world?:World; series?:string; lang?:string}};
 export const isArchived = (p:GardenPost) => p.data.archived === true || oldSlugs.has(p.slug);
 export const isPublic = (p:GardenPost) => !p.data.draft;
+export const articleLocale = (p:GardenPost): GardenLocale =>
+  (p.data.lang || 'vi').trim().toLowerCase().replaceAll('_','-').split('-')[0] === 'en' ? 'en' : 'vi';
+export const isDiscoverable = (p:GardenPost, locale?:GardenLocale) =>
+  isPublic(p) && !isArchived(p) && (!locale || articleLocale(p) === locale);
 export function postWorld(p:GardenPost): World | undefined {
   return p.data.world ?? series.find(s=>s.id===p.data.series)?.world ?? (p.slug.startsWith('maths/')?'mathematics':p.slug.startsWith('literatures/')?'literature':undefined);
 }

@@ -1,12 +1,12 @@
 ---
 import GardenReader from '../../components/garden/GardenReader.astro';
 import { getSortedPosts } from '../../utils/content-utils';
-import { postLocale } from '../../i18n/garden';
+import { articleLocale } from '../../utils/garden-catalog';
 export async function getStaticPaths() {
   const posts = (await getSortedPosts()).filter(p=>!p.data.draft);
   return posts.map(entry=>({params:{slug:entry.slug},props:{entry}}));
 }
 const {entry}=Astro.props;
-const locale=postLocale(entry.data.lang).split('-')[0]==='en'?'en':'vi';
+const locale=articleLocale(entry);
 ---
 <GardenReader locale={locale} entry={entry} primary />

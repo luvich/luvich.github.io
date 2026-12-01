@@ -43,8 +43,7 @@ export function url(path: string) {
 	return joinUrl("", import.meta.env.BASE_URL, path);
 }
 
-// Native Vietnamese reading uses the stable article URL. English UI aliases
-// are retained for untranslated articles; their canonical is the actual post.
-export function getGardenPostUrl(slug: string, locale: "vi" | "en"): string {
-	return locale === "vi" ? getPostUrlBySlug(slug) : url(`/en/read/${slug}/`);
+// Both languages use the stable canonical article URL. Legacy aliases stay available.
+export function getGardenPostUrl(slug: string, _locale: "vi" | "en"): string {
+	return getPostUrlBySlug(slug);
 }

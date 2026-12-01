@@ -3,7 +3,9 @@ import ArchivePanel from "@components/ArchivePanel.svelte";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "@utils/content-utils";
 
-const posts = await getSortedPostsList();
+import { isDiscoverable } from "@utils/garden-catalog";
+
+const posts = (await getSortedPostsList()).filter(p=>isDiscoverable(p,"vi"));
 
 // lọc theo category
 const filtered = posts.filter((p) => p.data?.category === "Tensor");

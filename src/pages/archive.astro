@@ -5,7 +5,9 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "../utils/content-utils";
 
-const sortedPostsList = await getSortedPostsList();
+import { isDiscoverable } from "@utils/garden-catalog";
+
+const sortedPostsList = (await getSortedPostsList()).filter(p=>isDiscoverable(p,"vi"));
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive)}>

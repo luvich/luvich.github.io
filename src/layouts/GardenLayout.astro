@@ -13,8 +13,8 @@ import { url } from '../utils/url-utils';
 import { gardenPath } from '../utils/garden-catalog';
 import { defaultSocialCover } from '../utils/social-cover';
 import { isIndexableUrl } from '../lib/production-policy.mjs';
-interface Props { locale: GardenLocale; section?: string; pageTitle?: string; description?: string; canonical?: string; socialImage?: string; article?: boolean; languageSections?: Partial<Record<GardenLocale,string>> }
-const {locale, section = "", pageTitle, description, canonical, socialImage = defaultSocialCover, article = false, languageSections} = Astro.props;
+interface Props { locale: GardenLocale; section?: string; pageTitle?: string; description?: string; canonical?: string; socialImage?: string; article?: boolean; languageSections?: Partial<Record<GardenLocale,string>>; languageHrefs?: Partial<Record<GardenLocale,string>> }
+const {locale, section = "", pageTitle, description, canonical, socialImage = defaultSocialCover, article = false, languageSections, languageHrefs} = Astro.props;
 const c = gardenCopy[locale];
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const indexable = isIndexableUrl(pageUrl);
@@ -65,7 +65,7 @@ const motionCopy = locale === 'vi'
     try { if (localStorage.getItem('luvich-ambient-motion') === 'paused') document.documentElement.dataset.gardenMotion = 'paused'; } catch {}
   </script>
 </head>
-<body class="garden">
+<body class="garden" data-no-swup>
   <div class="g-atmosphere" aria-hidden="true">
     <div class="g-ambient-field g-ambient-field-a"></div>
     <div class="g-ambient-field g-ambient-field-b"></div>
@@ -85,7 +85,7 @@ const motionCopy = locale === 'vi'
     </nav>
     <div class="g-controls" aria-label={c.language}>
       <a class="g-global-search" href={url(gardenPath(locale,'search'))} aria-label={locale==='vi'?'Tìm kiếm':'Search'} title={locale==='vi'?'Tìm kiếm':'Search'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></a>
-      {locales.map(l=><a class="g-lang" href={url(gardenPath(l,languageSections?.[l] ?? section))} hreflang={l} lang={l} aria-current={l===locale?'page':undefined}>{l.toUpperCase()}</a>)}
+      {locales.map(l=><a class="g-lang" href={languageHrefs?.[l] ?? url(gardenPath(l,languageSections?.[l] ?? section))} hreflang={l} lang={l} aria-current={l===locale?'page':undefined}>{l.toUpperCase()}</a>)}
       <button type="button" class="g-theme" id="garden-theme" aria-label={c.theme} aria-pressed="false">◐</button>
     </div>
     <details class="g-mobile-menu">

@@ -6,7 +6,7 @@ import ResearchWorld from './ResearchWorld.astro';
 import PlaygroundWorld from './PlaygroundWorld.astro';
 import SeriesJourney from './SeriesJourney.astro';
 import { gardenCopy, postLocale, type GardenLocale } from '../../i18n/garden';
-import { gardenPath, isArchived, isPublic, postWorld, series, worlds, worldArt, seriesCover, type World } from '../../utils/garden-catalog';
+import { gardenPath, isDiscoverable, postWorld, series, worlds, worldArt, seriesCover, type World } from '../../utils/garden-catalog';
 import { getSortedPostsList } from '../../utils/content-utils';
 import { getGardenPostUrl, url } from '../../utils/url-utils';
 interface Props { locale: GardenLocale; section: string }
@@ -17,29 +17,26 @@ const world = worlds.find(w=>w===section);
 const selected = series.find(s=>section===`series/${s.id}`);
 const worldNames: Record<World,string> = {mathematics:c.math,literature:c.lit,research:c.research,playground:c.play};
 const worldDescriptions:Record<World,string> = {mathematics:c.mathDesc,literature:c.litDesc,research:c.researchDesc,playground:c.playDesc};
-const all = (await getSortedPostsList()).filter(isPublic);
-const active = all.filter(p=>!isArchived(p));
-const archived = all.filter(isArchived);
+const active = (await getSortedPostsList()).filter(p=>isDiscoverable(p,locale));
 const isArchive = section==='archive';
 const isSeries = section==='series';
-const items = isArchive ? archived : selected ? active.filter(p=>p.data.series===selected.id) : world ? active.filter(p=>postWorld(p)===world) : [];
+const items = isArchive ? active : selected ? active.filter(p=>p.data.series===selected.id) : world ? active.filter(p=>postWorld(p)===world) : [];
 const catalog = world ? series.filter(s=>s.world===world) : isSeries ? series : [];
 const title = world ? worldNames[world] : selected ? selected[locale] : isArchive ? (vi?'Kho lưu trữ':'Archive') : (vi?'Các series':'Series');
-const desc = world ? worldDescriptions[world] : selected ? (vi?selected.viDesc:selected.enDesc) : isArchive ? (vi?'Những ghi chép từ phiên bản trước của Luvich. Các bài và liên kết gốc vẫn được giữ nguyên.':'Earlier writings from Luvich. Original articles and links remain available.') : (vi?'Chọn một hành trình theo sự tò mò của bạn.':'Choose a journey that follows your curiosity.');
+const desc = world ? worldDescriptions[world] : selected ? (vi?selected.viDesc:selected.enDesc) : isArchive ? (vi?'Tất cả bài viết mới bằng tiếng Việt, ở cùng một nơi.':'All new articles in English, in one place.') : (vi?'Chọn một hành trình theo sự tò mò của bạn.':'Choose a journey that follows your curiosity.');
 const art = world ?? selected?.world;
 const date = (d:Date)=>new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeZone:'UTC'}).format(d);
 ---
 <GardenLayout locale={locale} section={section} pageTitle={title}>
   <nav class="g-breadcrumb" aria-label={vi?'Đường dẫn':'Breadcrumb'}><a href={url(gardenPath(locale))}>luvich</a> / {selected&&<><a href={url(gardenPath(locale,'series'))}>Series</a> / </>}<span aria-current="page">{title}</span></nav>
   {world==='mathematics' ? <MathWorld locale={locale} counts={Object.fromEntries(catalog.map(s=>[s.id,active.filter(p=>p.data.series===s.id).length]))}/> : world==='literature' ? <LiteratureWorld locale={locale} count={active.filter(p=>p.data.series==='between-the-lines').length}/> : world==='research' ? <ResearchWorld locale={locale} count={active.filter(p=>p.data.series==='research-diary').length}/> : world==='playground' ? <PlaygroundWorld locale={locale} count={active.filter(p=>p.data.series==='curiosities').length}/> : selected ? <SeriesJourney locale={locale} selected={selected} items={items}/> : <>
-  <header class:list={['g-world-hero',art?'g-world-hero-art':'']}>
+  <header data-pagefind-body={isArchive ? "" : undefined} class:list={['g-world-hero',art?'g-world-hero-art':'']}>
     <div><span class="g-eyebrow">{isArchive?'ARCHIVE':selected?'SERIES':isSeries?'JOURNEYS':'EXPLORE'}</span><h1>{title}</h1><p>{desc}</p></div>
     {art&&<img src={url(`/garden/art/${worldArt[art]}.webp`)} alt="" width="768" height="512" decoding="async"/>}
   </header>
   {catalog.length>0&&<section class="g-section"><h2>{vi?'Những hành trình':'Journeys'}</h2><div class="g-catalog-grid">{catalog.map(s=>{const count=active.filter(p=>p.data.series===s.id).length;return <a class="g-catalog-card" href={url(gardenPath(locale,`series/${s.id}`))}><img src={url(seriesCover(s))} alt="" width="768" height="512" loading="lazy" decoding="async"/><div><span class="g-eyebrow">{count ? `${count} ${vi?'bài viết':'articles'}` : (vi?'Đang chuẩn bị':'In preparation')}</span><h3>{s[locale]}</h3><p>{vi?s.viDesc:s.enDesc}</p><span class="g-text-link">{vi?'Khám phá':'Explore'} ↗</span></div></a>})}</div></section>}
   </>}
-  {!isSeries&&!selected&&<section class="g-section"><h2>{isArchive?(vi?'Ghi chép trước đây':'Earlier writings'):(vi?'Bài viết':'Articles')} <small class="g-muted">({items.length})</small></h2>
-    {items.length===0 ? <div class="g-empty"><h3>{vi?'Chưa có bài viết mới':'No articles yet'}</h3><p>{vi?'Nội dung đang được chuẩn bị. Không có bài viết mẫu hay bản dịch tự động được xuất bản.':'New content is in preparation. No placeholder articles or automated translations are published.'}</p><a class="g-btn" href={url(gardenPath(locale,'archive'))}>{vi?'Đọc ghi chép cũ':'Read earlier notes'} ↗</a></div> : <div class="g-archive-list">{items.map(p=><a href={getGardenPostUrl(p.slug,locale)} hreflang={postLocale(p.data.lang)} class="g-archive-item"><div><span class="g-eyebrow">{p.data.category|| (vi?'Ghi chép':'Notes')}{postLocale(p.data.lang).split('-')[0]!==locale&&` · ${postLocale(p.data.lang).toUpperCase()}`}</span><h3 lang={postLocale(p.data.lang)}>{p.data.title}</h3></div><time datetime={p.data.published.toISOString()}>{date(p.data.published)}</time><span aria-hidden="true">↗</span></a>)}</div>}
+  {!isSeries&&!selected&&<section class="g-section"><h2>{(vi?'Bài viết':'Articles')} <small class="g-muted">({items.length})</small></h2>
+    {items.length===0 ? <div class="g-empty"><h3>{vi?'Chưa có bài viết mới':'No articles yet'}</h3><p>{vi?'Nội dung đang được chuẩn bị. Không có bài viết mẫu hay bản dịch tự động được xuất bản.':'New content is in preparation. No placeholder articles or automated translations are published.'}</p><a class="g-btn" href={url(gardenPath(locale,'lab'))}>{vi?'Khám phá Luvich Lab':'Explore Luvich Lab'} ↗</a></div> : <div class="g-archive-list">{items.map(p=><a href={getGardenPostUrl(p.slug,locale)} hreflang={postLocale(p.data.lang)} class="g-archive-item"><div><span class="g-eyebrow">{p.data.category|| (vi?'Ghi chép':'Notes')}{postLocale(p.data.lang).split('-')[0]!==locale&&` · ${postLocale(p.data.lang).toUpperCase()}`}</span><h3 lang={postLocale(p.data.lang)}>{p.data.title}</h3></div><time datetime={p.data.published.toISOString()}>{date(p.data.published)}</time><span aria-hidden="true">↗</span></a>)}</div>}
   </section>}
-  {isArchive&&active.length>0&&<section class="g-section"><h2>{vi?'Bài viết mới':'New articles'}</h2><div class="g-archive-list">{active.map(p=><a class="g-archive-item" href={getGardenPostUrl(p.slug,locale)} hreflang={postLocale(p.data.lang)}><h3 lang={postLocale(p.data.lang)}>{p.data.title}</h3><time datetime={p.data.published.toISOString()}>{date(p.data.published)}</time><span aria-hidden="true">↗</span></a>)}</div></section>}
 </GardenLayout>

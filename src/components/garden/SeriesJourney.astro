@@ -9,11 +9,11 @@ const {locale, selected, items} = Astro.props;
 const vi = locale === 'vi';
 const copy = vi ? {
   journey:'Hành trình khám phá', contents:'Mục lục', planned:'Những hướng khám phá dự kiến', plannedNote:'Đây là định hướng nội dung, chưa phải bài đã xuất bản.',
-  pending:'Đang chuẩn bị', empty:'Hành trình này chưa có bài xuất bản.', archive:'Đọc ghi chép cũ', all:'Tất cả series', world:'Về chuyên mục',
+  pending:'Đang chuẩn bị', empty:'Hành trình này chưa có bài xuất bản.', archive:'Khám phá Luvich Lab', all:'Tất cả series', world:'Về chuyên mục',
   progress:'Tiến độ đọc', read:'Đã đọc', next:'Đọc bài tiếp theo', complete:'Bạn đã đọc hết các bài hiện có.', reset:'Xóa tiến độ series', local:'Đánh dấu thủ công. Tiến độ lưu trên trình duyệt này, không đồng bộ giữa thiết bị.', unavailable:'Không lưu được tiến độ trên trình duyệt này.', articles:'bài viết',
 } : {
   journey:'A journey of discovery', contents:'Contents', planned:'Possible directions', plannedNote:'These are proposed topics, not published articles.',
-  pending:'In preparation', empty:'No articles have been published in this journey yet.', archive:'Read earlier notes', all:'All series', world:'Back to world',
+  pending:'In preparation', empty:'No articles have been published in this journey yet.', archive:'Explore Luvich Lab', all:'All series', world:'Back to world',
   progress:'Reading progress', read:'Read', next:'Read next article', complete:'You have read all currently available articles.', reset:'Reset series progress', local:'Mark articles manually. Progress stays in this browser and is not synced between devices.', unavailable:'Progress could not be saved in this browser.', articles:'articles',
 };
 const themes = {
@@ -35,7 +35,7 @@ const number = String(series.findIndex(s=>s.id===selected.id)+1).padStart(2,'0')
  <div class="sj-overview"><a href={url(gardenPath(locale,selected.world))}>{copy.world} ↗</a><span>{entries.length ? `${entries.length} ${copy.articles}` : copy.pending}</span><a href={url(gardenPath(locale,'series'))}>{copy.all} ↗</a></div>
  <section class="g-section sj-topics"><span class="g-section-index">01 / {copy.journey}</span><h2>{copy.planned}</h2><p class="g-muted">{copy.plannedNote}</p><ol>{themes[selected.id].map((topic,i)=><li><span aria-hidden="true">0{i+1}</span><h3>{topic[vi?0:1]}</h3></li>)}</ol></section>
  <section id="series-contents" class="g-section sj-contents"><span class="g-section-index">02 / {copy.contents}</span><h2>{copy.contents}</h2>
- {entries.length===0 ? <div class="sj-empty"><span class="g-eyebrow">{copy.pending}</span><h3>{copy.empty}</h3><a class="g-btn" href={url(gardenPath(locale,'archive'))}>{copy.archive} ↗</a></div> : <>
+ {entries.length===0 ? <div class="sj-empty"><span class="g-eyebrow">{copy.pending}</span><h3>{copy.empty}</h3><a class="g-btn" href={url(gardenPath(locale,'lab'))}>{copy.archive} ↗</a></div> : <>
   <div class="sj-progress" data-sj-progress hidden><div><strong>{copy.progress}</strong><output aria-live="polite" data-sj-count>0 / {entries.length}</output></div><progress max={entries.length} value="0" aria-label={copy.progress}></progress><p class="g-muted">{copy.local}</p><p data-sj-error role="status" hidden></p><div class="sj-actions"><a class="g-btn" data-sj-resume hidden>{vi?'Tiếp tục bài đang đọc':'Resume unfinished article'} ↗</a><a class="g-btn" data-sj-next href={getGardenPostUrl(entries[0][1].slug,locale)}>{copy.next} ↗</a><span data-sj-complete role="status" hidden></span><button type="button" data-sj-reset>{copy.reset}</button></div></div>
   <ol class="sj-chapters">{entries.map(([key,p],i)=><li data-sj-chapter={key} data-sj-slug={p.slug}><span class="sj-chapter-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><a data-sj-link href={getGardenPostUrl(p.slug,locale)} hreflang={postLocale(p.data.lang)}><h3 lang={postLocale(p.data.lang)}>{p.data.title}</h3>{postLocale(p.data.lang).split('-')[0]!==locale&&<span class="g-eyebrow">{postLocale(p.data.lang).toUpperCase()}</span>}{p.data.description&&<p>{p.data.description}</p>}</a><label data-sj-label hidden><input type="checkbox" data-sj-read aria-label={`${copy.read}: ${p.data.title}`}/>{copy.read}</label></li>)}</ol>
  </>}

@@ -4,10 +4,11 @@ import Pagination from "../components/control/Pagination.astro";
 import PostPage from "../components/PostPage.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { isDiscoverable } from "../utils/garden-catalog";
 import { getSortedPosts } from "../utils/content-utils";
 
 export const getStaticPaths = (async ({ paginate }) => {
-	const allBlogPosts = await getSortedPosts();
+	const allBlogPosts = (await getSortedPosts()).filter(p=>isDiscoverable(p,"vi"));
 	// Keep historical pagination URLs; the new home owns /.
 	return paginate(allBlogPosts, { pageSize: PAGE_SIZE }).filter(({ props }) => props.page.currentPage > 1);
 }) satisfies GetStaticPaths;

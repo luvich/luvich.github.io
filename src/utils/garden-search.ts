@@ -3,6 +3,9 @@ export type SearchEntry = {
   title: string; description: string; keywords: string; href: string;
   kind: SearchKind; lang: string; label: string;
 };
+export function matchesArticleLanguage(kind:string|undefined, lang:string|undefined, filter:string):boolean {
+  return filter==='all'||kind!=='article'||(lang||'vi').toLowerCase().replaceAll('_','-').split('-')[0]===filter;
+}
 export function normalizeSearch(value: string): string {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/đ/g, 'd').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

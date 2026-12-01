@@ -3,13 +3,13 @@ import GardenLayout from '../../layouts/GardenLayout.astro';
 import LivingLens from './LivingLens.astro';
 import TensorLab from './TensorLab.astro';
 import { gardenCopy, postLocale, type GardenLocale } from '../../i18n/garden';
-import { gardenPath, isArchived, postWorld, series, seriesCover } from '../../utils/garden-catalog';
+import { gardenPath, isDiscoverable, postWorld, series, seriesCover } from '../../utils/garden-catalog';
 import { getSortedPostsList } from '../../utils/content-utils';
 import { getGardenPostUrl, url } from '../../utils/url-utils';
 interface Props { locale: GardenLocale }
 const {locale} = Astro.props;
 const c = gardenCopy[locale];
-const posts = (await getSortedPostsList()).filter(p=>!p.data.draft && !isArchived(p));
+const posts = (await getSortedPostsList()).filter(p=>isDiscoverable(p,locale));
 const vi = locale === 'vi';
 const mathPost = posts.find(p=>postWorld(p)==='mathematics');
 const litPost = posts.find(p=>postWorld(p)==='literature');
@@ -54,7 +54,7 @@ const label = (lang?:string) => postLocale(lang).split('-')[0] !== locale ? post
   <section class="g-section g-journal g-journal-edition" aria-labelledby="g-journal-title">
     <div class="g-section-head"><div><span class="g-section-index">02 / {vi?'GHI CHÉP':'JOURNAL'}</span><h2 id="g-journal-title">{c.latest}</h2></div><a class="g-text-link" href={url(gardenPath(locale,'archive'))}>{c.archive} ↗</a></div>
     {posts.some(p=>postLocale(p.data.lang).split('-')[0]!==locale)&&<p class="g-muted">{vi?'Một số bài chỉ có bản gốc.':'Some articles are available in their original language only.'}</p>}
-    {posts.length === 0 ? <div class="g-empty"><span class="g-eyebrow">{vi?'CHƯƠNG MỚI':'A NEW CHAPTER'}</span><h3>{vi?'Một khu vườn mới đang lớn lên.':'A new garden is growing.'}</h3><p>{vi?'Những series mới đang được chuẩn bị. Bạn vẫn có thể đọc các ghi chép trước đây trong kho lưu trữ.':'New series are being prepared. Earlier notes remain available in the archive.'}</p><a class="g-btn" href={url(gardenPath(locale,'series'))}>{vi?'Khám phá series':'Explore series'} ↗</a></div> : <>
+    {posts.length === 0 ? <div class="g-empty"><span class="g-eyebrow">{vi?'CHƯƠNG MỚI':'A NEW CHAPTER'}</span><h3>{vi?'Một khu vườn mới đang lớn lên.':'A new garden is growing.'}</h3><p>{vi?'Những series mới đang được chuẩn bị. Hãy bắt đầu với một thí nghiệm hoặc một hành trình.':'New series are being prepared. Start with an experiment or a journey.'}</p><a class="g-btn" href={url(gardenPath(locale,'series'))}>{vi?'Khám phá series':'Explore series'} ↗</a></div> : <>
     <div class="g-journal-intro"><p>{vi?'Những ý tưởng đang lớn lên, những trang sách còn mở.':'Ideas in the making, books still open.'}</p><span>{vi?'TUYỂN CHỌN / 01':'SELECTED WRITINGS / 01'}</span></div>
     {featured.length>0&&<div class="g-feature-grid">{featured.map((p)=>{
       const math=postWorld(p)==='mathematics';

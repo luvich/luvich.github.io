@@ -23,11 +23,11 @@ const kind=Astro.params.kind;
 const vi=locale==='vi';
 ---
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-lab-page>
 <head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="robots" content="noindex,follow"/><title>Luvich Lab — {kind}</title><script is:inline>
   if(window.parent===window)document.documentElement.dataset.labStandalone='true';
 </script></head>
-<body class="garden lab-embed-page">
+<body class="garden lab-embed-page" data-no-swup>
   <nav class="lab-standalone-nav" aria-label={vi?'Điều hướng Luvich Lab':'Luvich Lab navigation'}>
     <a class="lab-standalone-home" href={url(gardenPath(locale))}>luvich</a>
     <a href={url(gardenPath(locale,'lab'))}>{vi?'← Tất cả thí nghiệm':'← All experiments'}</a>
@@ -47,13 +47,13 @@ const vi=locale==='vi';
 </body>
 </html>
 <style is:global>
-  html,body.garden.lab-embed-page{margin:0;padding:0;background:transparent;background-image:none;min-height:0;}
+  html[data-lab-page],body.garden.lab-embed-page{margin:0;padding:0;background:transparent;background-image:none;min-height:0;}
   body.lab-embed-page{overflow-wrap:anywhere;}
   .lab-standalone-nav{display:none;}
   html[data-lab-standalone] body.lab-embed-page{background:var(--g-paper);min-height:100vh;}
-  html[data-lab-standalone] .lab-standalone-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;max-width:1280px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem);color:var(--g-ink);}
+  html[data-lab-standalone] body.lab-embed-page .lab-standalone-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;max-width:1280px;margin:0 auto;padding:1rem clamp(.75rem,3vw,2rem);color:var(--g-ink);}
   .lab-standalone-home{font-size:1.4rem;font-weight:700;letter-spacing:-.04em;}
-  html[data-lab-standalone] .lab-embed-page main{max-width:1280px;margin:0 auto;padding:clamp(.75rem,3vw,2rem);}
+  html[data-lab-standalone] body.lab-embed-page main{max-width:1280px;margin:0 auto;padding:clamp(.75rem,3vw,2rem);}
 
   astro-dev-toolbar{display:none!important;}
   .lab-embed-page main{display:flow-root;padding:5px;min-width:0;}

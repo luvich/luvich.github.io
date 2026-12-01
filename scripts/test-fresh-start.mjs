@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {articleLocale,isArchived,isDiscoverable,isPublic} from '../src/utils/garden-catalog.ts';
+import {matchesArticleLanguage,searchScore} from '../src/utils/garden-search.ts';
+const post=(slug,data={})=>({slug,data});
+const old=post('maths/tensor/tensors-geo-app/tensors-geo-app-multialg-2-2');
+const archived=post('other-old',{archived:true,lang:'en'});
+const vi=post('new-vi',{lang:'vi'}), en=post('new-en',{lang:'EN_us'}), fallback=post('new-default');
+const draft=post('private',{draft:true,lang:'en'});
+const posts=[old,archived,vi,en,fallback,draft];
+assert.ok(isArchived(old)); assert.ok(isPublic(old)); assert.ok(isPublic(archived));
+assert.deepEqual(posts.filter(p=>isDiscoverable(p)).map(p=>p.slug),['new-vi','new-en','new-default']);
+assert.deepEqual(posts.filter(p=>isDiscoverable(p,'vi')).map(p=>p.slug),['new-vi','new-default']);
+assert.deepEqual(posts.filter(p=>isDiscoverable(p,'en')).map(p=>p.slug),['new-en']);
+assert.equal(articleLocale(en),'en'); assert.equal(articleLocale(fallback),'vi');
+for(const locale of ['vi','en']){
+ assert.ok(matchesArticleLanguage('lab',locale,locale==='vi'?'en':'vi'));
+ assert.ok(matchesArticleLanguage('series',locale,'all'));
+ assert.ok(matchesArticleLanguage('article',locale,locale));
+ assert.ok(!matchesArticleLanguage('article',locale,locale==='vi'?'en':'vi'));
+ assert.ok(matchesArticleLanguage('article',locale,'all'));
+}
+assert.equal(searchScore({title:'Tensor',description:'',keywords:''},'missing'),-1);
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+for(const f of ['src/layouts/GardenLayout.astro','src/layouts/Layout.astro','src/pages/lab-embed/[locale]/[kind].astro'])assert.match(read(f),/<body\b[^>]*data-no-swup/);
+for(const f of ['src/components/garden/GardenHome.astro','src/components/garden/GardenSection.astro','src/components/garden/GardenSearch.astro','src/components/garden/GardenReader.astro'])assert.match(read(f),/isDiscoverable\(/);
+for(const locale of ['en','garden'])assert.match(read(`src/pages/${locale}/read/[...slug].astro`),/locale=\{articleLocale\(entry\)\}/);
+assert.match(read('src/pages/posts/[...slug].astro'),/filter\(p=>!p.data.draft\)/);
+assert.match(read('src/components/garden/GardenSearch.astro'),/lang.value===defaultLanguage\?'':lang.value/);
+console.log('Fresh Start: archive retention, locale separation, all-language search, canonical aliases and full navigation PASS');

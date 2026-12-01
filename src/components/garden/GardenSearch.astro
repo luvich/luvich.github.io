@@ -1,10 +1,10 @@
 ---
 import GardenLayout from '../../layouts/GardenLayout.astro';
-import { gardenCopy, postLocale, type GardenLocale } from '../../i18n/garden';
-import { gardenPath, isArchived, postWorld, series, worlds, type World } from '../../utils/garden-catalog';
+import { gardenCopy, type GardenLocale } from '../../i18n/garden';
+import { gardenPath, articleLocale, isDiscoverable, postWorld, series, worlds, type World } from '../../utils/garden-catalog';
 import { getSortedPostsList } from '../../utils/content-utils';
-import { getGardenPostUrl, url } from '../../utils/url-utils';
-import { publicSearchPosts, type SearchEntry } from '../../utils/garden-search';
+import { getPostUrlBySlug, url } from '../../utils/url-utils';
+import { matchesArticleLanguage, type SearchEntry } from '../../utils/garden-search';
 import { labs, catalogLabPath } from '../../utils/lab-catalog';
 interface Props {locale: GardenLocale}
 const {locale}=Astro.props;
@@ -14,29 +14,29 @@ const worldKeys:Record<World,string>={mathematics:'toán học mathematics math'
 const descriptions:Record<World,string>={mathematics:c.mathDesc,literature:c.litDesc,research:c.researchDesc,playground:c.playDesc};
 const labels={article:vi?'Bài viết':'Article',series:'Series',world:vi?'Chuyên mục':'Section',lab:'Lab'};
 const entries:SearchEntry[]=[];
-for(const p of publicSearchPosts(await getSortedPostsList())) {
-  const w=postWorld(p), language=postLocale(p.data.lang);
+for(const p of (await getSortedPostsList()).filter(p=>isDiscoverable(p))) {
+  const w=postWorld(p), language=articleLocale(p);
   const journey=series.find(s=>s.id===p.data.series);
-  entries.push({title:p.data.title,description:p.data.description||'',keywords:[p.data.category,...(p.data.tags||[]),w?worldKeys[w]:'',journey?.vi,journey?.en,isArchived(p)?'archive lưu trữ':''].filter(Boolean).join(' '),href:getGardenPostUrl(p.slug,locale),kind:'article',lang:language,label:[labels.article,w?names[w]:'',isArchived(p)?(vi?'Lưu trữ':'Archived'):'',language.toUpperCase()].filter(Boolean).join(' · ')});
+  entries.push({title:p.data.title,description:p.data.description||'',keywords:[p.data.category,...(p.data.tags||[]),w?worldKeys[w]:'',journey?.vi,journey?.en].filter(Boolean).join(' '),href:getPostUrlBySlug(p.slug),kind:'article',lang:language,label:[labels.article,w?names[w]:'',language.toUpperCase()].filter(Boolean).join(' · ')});
 }
 for(const s of series) entries.push({title:s[locale],description:vi?s.viDesc:s.enDesc,keywords:`${s.vi} ${s.en} ${s.viDesc} ${s.enDesc} ${worldKeys[s.world]}`,href:url(gardenPath(locale,`series/${s.id}`)),kind:'series',lang:locale,label:`Series · ${names[s.world]}`});
 for(const w of worlds) entries.push({title:names[w],description:descriptions[w],keywords:worldKeys[w],href:url(gardenPath(locale,w)),kind:'world',lang:locale,label:labels.world});
-entries.push({title:vi?'Kho lưu trữ':'Archive',description:vi?'Những ghi chép từ phiên bản trước.':'Earlier writings.',keywords:'kho bài viết archive lưu trữ',href:url(gardenPath(locale,'archive')),kind:'world',lang:locale,label:labels.world});
+entries.push({title:vi?'Kho lưu trữ':'Archive',description:vi?'Tất cả bài viết mới.':'All new articles.',keywords:'kho bài viết archive lưu trữ',href:url(gardenPath(locale,'archive')),kind:'world',lang:locale,label:labels.world});
 for(const [id,v,e,k] of labs) entries.push({title:vi?v:e,description:vi?'Thử nghiệm tương tác Luvich Lab.':'An interactive Luvich Lab experiment.',keywords:`${v} ${e} ${k}`,href:url(catalogLabPath(locale,id)),kind:'lab',lang:locale,label:'Luvich Lab'});
-const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một bài viết, một hành trình hay một thử nghiệm để bắt đầu.',placeholder:'Ví dụ: tensor, định thức, văn học…',all:'Tất cả',query:'Từ khóa',filter:'Loại nội dung',language:'Ngôn ngữ bài viết',clear:'Xóa',results:'kết quả',empty:'Chưa tìm thấy kết quả. Thử từ khóa khác hoặc bỏ bộ lọc.',note:'Tìm theo tiêu đề, mô tả, chủ đề và thẻ. Bản nháp không xuất hiện.',nojs:'Bật JavaScript để tìm kiếm và lọc; bạn vẫn có thể mở các liên kết bên dưới.'}:{title:'What are you curious about?',intro:'Find an article, a journey or an experiment to get started.',placeholder:'Try tensor, determinant, literature…',all:'All',query:'Search query',filter:'Content type',language:'Article language',clear:'Clear',results:'results',empty:'No results. Try a different search or clear your filters.',note:'Search titles, descriptions, topics and tags. Drafts are excluded.',nojs:'Enable JavaScript for search and filtering; the links below still work.'};
+const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một bài viết, một hành trình hay một thử nghiệm để bắt đầu.',placeholder:'Ví dụ: tensor, định thức, văn học…',all:'Tất cả',query:'Từ khóa',filter:'Loại nội dung',language:'Ngôn ngữ bài viết',clear:'Xóa',results:'kết quả',empty:'Chưa tìm thấy kết quả. Thử từ khóa khác hoặc bỏ bộ lọc.',note:'Tìm theo tiêu đề, mô tả, chủ đề và thẻ. Bản nháp và bài lưu trữ không xuất hiện.',nojs:'Bật JavaScript để tìm kiếm và lọc; bạn vẫn có thể mở các liên kết bên dưới.'}:{title:'What are you curious about?',intro:'Find an article, a journey or an experiment to get started.',placeholder:'Try tensor, determinant, literature…',all:'All',query:'Search query',filter:'Content type',language:'Article language',clear:'Clear',results:'results',empty:'No results. Try a different search or clear your filters.',note:'Search titles, descriptions, topics and tags. Drafts and archived articles are excluded.',nojs:'Enable JavaScript for search and filtering; the links below still work.'};
 ---
 <GardenLayout locale={locale} section="search" pageTitle={vi?'Tìm kiếm':'Search'}>
-  <section class="gs-page" data-garden-search data-results={copy.results}>
+  <section class="gs-page" data-garden-search data-results={copy.results} data-locale={locale}>
     <header class="gs-intro"><span class="g-eyebrow">LUVICH / DISCOVER</span><h1>{copy.title}</h1><p>{copy.intro}</p></header>
     <div class="gs-panel" data-pagefind-ignore>
       <div class="gs-field"><label for="gs-query">{copy.query}</label><div class="gs-input"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="gs-query" type="search" placeholder={copy.placeholder} autocomplete="off" maxlength="200"/><button type="button" data-gs-clear>{copy.clear}</button></div></div>
-      <div class="gs-filters"><div class="gs-field"><label for="gs-kind">{copy.filter}</label><select id="gs-kind"><option value="all">{copy.all}</option>{Object.entries(labels).map(([value,label])=><option value={value}>{label}</option>)}</select></div><div class="gs-field"><label for="gs-lang">{copy.language}</label><select id="gs-lang"><option value="all">{copy.all}</option><option value="vi">Tiếng Việt</option><option value="en">English</option></select></div></div>
+      <div class="gs-filters"><div class="gs-field"><label for="gs-kind">{copy.filter}</label><select id="gs-kind"><option value="all">{copy.all}</option>{Object.entries(labels).map(([value,label])=><option value={value}>{label}</option>)}</select></div><div class="gs-field"><label for="gs-lang">{copy.language}</label><select id="gs-lang"><option value="all">{copy.all}</option><option value="vi" selected={vi}>Tiếng Việt</option><option value="en" selected={!vi}>English</option></select></div></div>
       <p class="gs-note">{copy.note}</p>
-      <p class="gs-count" data-gs-count role="status" aria-live="polite">{entries.length} {copy.results}</p>
+      <p class="gs-count" data-gs-count role="status" aria-live="polite">{entries.filter(e=>matchesArticleLanguage(e.kind,e.lang,locale)).length} {copy.results}</p>
       <noscript><p>{copy.nojs}</p></noscript>
       <p class="gs-empty" data-gs-empty hidden>{copy.empty}</p>
       <ul class="gs-list" data-gs-list>
-        {entries.map(entry=><li data-gs-entry data-title={entry.title} data-description={entry.description} data-keywords={entry.keywords} data-kind={entry.kind} data-lang={entry.lang}><a href={entry.href}><span class="gs-icon" aria-hidden="true">{entry.kind==='article'?'≡':entry.kind==='series'?'▤':entry.kind==='lab'?'✳':'◇'}</span><span class="gs-copy"><span class="gs-meta">{entry.label}</span><strong lang={entry.lang}>{entry.title}</strong>{entry.description&&<span class="gs-desc">{entry.description}</span>}</span><span aria-hidden="true">↗</span></a></li>)}
+        {entries.map(entry=><li data-gs-entry hidden={!matchesArticleLanguage(entry.kind,entry.lang,locale)} data-title={entry.title} data-description={entry.description} data-keywords={entry.keywords} data-kind={entry.kind} data-lang={entry.lang}><a href={entry.href}><span class="gs-icon" aria-hidden="true">{entry.kind==='article'?'≡':entry.kind==='series'?'▤':entry.kind==='lab'?'✳':'◇'}</span><span class="gs-copy"><span class="gs-meta">{entry.label}</span><strong lang={entry.lang}>{entry.title}</strong>{entry.description&&<span class="gs-desc">{entry.description}</span>}</span><span aria-hidden="true">↗</span></a></li>)}
       </ul>
     </div>
   </section>
@@ -57,7 +57,7 @@ const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một b
 }
 </style>
 <script>
- import {searchScore} from '../../utils/garden-search';
+ import {searchScore,matchesArticleLanguage} from '../../utils/garden-search';
  const root=document.querySelector<HTMLElement>('[data-garden-search]');
  if(root){
   const input=root.querySelector<HTMLInputElement>('#gs-query')!;
@@ -67,17 +67,18 @@ const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một b
   const count=root.querySelector<HTMLElement>('[data-gs-count]')!;
   const empty=root.querySelector<HTMLElement>('[data-gs-empty]')!;
   const items=Array.from(list.querySelectorAll<HTMLLIElement>('[data-gs-entry]'));
+  const defaultLanguage=root.dataset.locale==='en'?'en':'vi';
   const readUrl=()=>{
     const params=new URLSearchParams(location.search);
     input.value=(params.get('q')||'').slice(0,200);
     kind.value=Array.from(kind.options).some(o=>o.value===params.get('kind'))?params.get('kind')!:'all';
-    lang.value=Array.from(lang.options).some(o=>o.value===params.get('lang'))?params.get('lang')!:'all';
+    lang.value=Array.from(lang.options).some(o=>o.value===params.get('lang'))?params.get('lang')!:defaultLanguage;
   };
   let lastState='';
   let urlTimer:number|undefined;
   const syncUrl=()=>{
     const next=new URL(location.href);
-    for(const [key,value] of [['q',input.value.trim()],['kind',kind.value==='all'?'':kind.value],['lang',lang.value==='all'?'':lang.value]]){
+    for(const [key,value] of [['q',input.value.trim()],['kind',kind.value==='all'?'':kind.value],['lang',lang.value===defaultLanguage?'':lang.value]]){
       if(value)next.searchParams.set(key,value);else next.searchParams.delete(key);
     }
     // Safari may throttle history updates. Search results must not depend on them.
@@ -91,7 +92,7 @@ const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một b
       const ordered=document.createDocumentFragment();
       let shown=0;
       for(const {el,score} of ranked){
-        const visible=score>=0&&(filter==='all'||el.dataset.kind===filter)&&(language==='all'||el.dataset.kind!=='article'||el.dataset.lang?.split('-')[0]===language);
+        const visible=score>=0&&(filter==='all'||el.dataset.kind===filter)&&matchesArticleLanguage(el.dataset.kind,el.dataset.lang,language);
         el.hidden=!visible;if(visible)shown++;ordered.append(el);
       }
       list.append(ordered);
@@ -106,7 +107,7 @@ const copy=vi?{title:'Bạn đang tò mò về điều gì?',intro:'Tìm một b
   // arrive separately from the usual input event. Render from the live controls.
   for(const event of ['input','search','change','keyup','compositionend'])input.addEventListener(event,onEdit);
   kind.addEventListener('change',onEdit);lang.addEventListener('change',onEdit);
-  root.querySelector('[data-gs-clear]')?.addEventListener('click',()=>{input.value='';kind.value='all';lang.value='all';update();input.focus();});
+  root.querySelector('[data-gs-clear]')?.addEventListener('click',()=>{input.value='';kind.value='all';lang.value=defaultLanguage;update();input.focus();});
   window.addEventListener('pageshow',()=>{update();requestAnimationFrame(onEdit);});
   window.addEventListener('focus',onEdit);
   window.addEventListener('popstate',()=>{window.clearTimeout(urlTimer);readUrl();update(false);});

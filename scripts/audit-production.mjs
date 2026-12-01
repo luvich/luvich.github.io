@@ -68,7 +68,7 @@ for(const f of html){
       assert.ok(!doc.includes('data-pagefind-body'),`Alias indexed by Pagefind: ${rel}`);
     }
     if(home)assert.ok(doc.includes('data-living-lens'),'Root still uses legacy homepage');
-    if(post){assert.ok(doc.includes('data-reader-body'),`Legacy reader emitted: ${rel}`);assert.ok(doc.includes('data-pagefind-body'),`Post missing Pagefind body: ${rel}`);}
+    if(post){assert.ok(doc.includes('data-reader-body'),`Legacy reader emitted: ${rel}`);assert.ok(doc.includes('data-pagefind-body')||doc.includes('data-pagefind-ignore="all"'),`Post missing Pagefind policy: ${rel}`);}
   }
   for(const m of doc.matchAll(/<a\b[^>]*>/gi)){const href=tagAttrs(m[0]).href??'';assert.ok(!/^\/dev(?:\/|$)/.test(href),`Dev navigation: ${rel}`);}
 }
